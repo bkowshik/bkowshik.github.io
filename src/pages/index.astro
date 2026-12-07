@@ -24,10 +24,15 @@ const homePath = getRelativeLocaleUrl(locale, "");
 
 const linkClass =
   "hover:text-accent underline decoration-dashed underline-offset-4";
+const headingClass = "text-2xl font-semibold tracking-wide";
+const listClass = "mt-4 list-disc space-y-3 ps-5";
 const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
 // Each library name links to my merged pull requests there.
 const mergedPrs = (repo: string) =>
   `https://github.com/${repo}/pulls?q=is%3Apr+author%3Abkowshik+is%3Amerged`;
+// The single-subject track; the cross-subject track adds "-cross-subject".
+const rehab =
+  "https://www.kaggle.com/competitions/low-cost-motor-imagery-decoding-for-rehab";
 ---
 
 <Layout>
@@ -38,35 +43,57 @@ const mergedPrs = (repo: string) =>
     data-home-path={homePath}
     class="app-layout"
   >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
+    <section id="hero" class="pt-8">
       <blockquote
         class="border-s-accent/80 mt-4 border-s-4 pl-4 text-lg italic opacity-80 sm:mt-8"
       >
         Everything, one thought away.
       </blockquote>
 
-      <div class="mt-8 space-y-6">
-        <p>
-          I work on brain-computer interfaces. Most days that means decoding
-          EEG: reading a few seconds of electrical activity from the scalp and
-          working out what the person meant to do, such as which hand they
-          imagined moving.
-        </p>
+      <p class="mt-8">
+        I work on brain-computer interfaces. Most days that means decoding EEG:
+        reading a few seconds of electrical activity from the scalp and working
+        out what the person meant to do, such as which hand they imagined
+        moving.
+      </p>
+    </section>
 
-        <p>
-          A decoder usually needs a long calibration session with each new
-          person. My research asks how well one can do from a handful of
-          labelled trials instead.
-        </p>
+    <section id="research" class="pt-10">
+      <h2 class={headingClass}>Research</h2>
+      <p class="mt-4">
+        A decoder usually needs a long calibration session with each new person.
+        My research asks how well one can do from a handful of labelled trials
+        instead.
+      </p>
+    </section>
 
-        <p>
-          I build in the open.
+    <section id="competitions" class="pt-10">
+      <h2 class={headingClass}>Competitions</h2>
+      <ul class={listClass}>
+        <li>
+          Low Cost Motor Imagery Decoding for Rehab (Kaggle, ongoing): decoding
+          imagined movement from a low-cost EEG headset for robot-assisted
+          stroke rehabilitation. I'm taking part in the
+          <a class={linkClass} href={`${rehab}/`}>single-subject</a>
+          and
+          <a class={linkClass} href={`${rehab}-cross-subject/`}>cross-subject</a
+          >
+          tracks.
+        </li>
+      </ul>
+    </section>
+
+    <section id="open-source" class="pt-10">
+      <h2 class={headingClass}>Open source</h2>
+      <ul class={listClass}>
+        <li>
           <a class={linkClass} href="https://ventris-tools.github.io/ventris/"
             >Ventris</a
           >
           shows an EEG recording in your browser, so you can understand a signal before
-          you write any code. I fix what I find broken in the libraries the field
-          shares, mainly
+          you write any code.
+        </li>
+        <li>
           <a class={linkClass} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
           <a class={linkClass} href={mergedPrs("braindecode/braindecode")}
             >braindecode</a
@@ -74,18 +101,23 @@ const mergedPrs = (repo: string) =>
           and Meta's
           <a class={linkClass} href={mergedPrs("facebookresearch/neuroai")}
             >NeuroAI</a
-          >. In
+          >
+          are libraries the field shares. I fix what I find broken in them.
+        </li>
+        <li>
           <a class={linkClass} href="https://github.com/bkowshik/engram"
             >Engram</a
           >
-          I draw the papers I read, so that I understand and remember them.
-        </p>
+          is where I draw the papers I read, so that I understand and remember them.
+        </li>
+      </ul>
+    </section>
 
-        <p>
-          If you work on BCIs,
-          <a class={linkClass} href={mailUrl}>write to me</a>.
-        </p>
-      </div>
+    <section id="contact" class="border-border border-b pt-10 pb-6">
+      <p>
+        If you work on BCIs,
+        <a class={linkClass} href={mailUrl}>write to me</a>.
+      </p>
     </section>
 
     {

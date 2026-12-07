@@ -5,7 +5,7 @@ export default defineAstroPaperConfig({
     url: "https://bkowshik.in/",
     title: "Bhargav Kowshik",
     description:
-      "Senior data scientist working on noisy real-world sensor data. Moving toward neurotech and biosignal applications.",
+      "Bhargav Kowshik works on brain-computer interfaces: EEG decoding research and open-source tools.",
     author: "Bhargav Kowshik",
     profile: "https://bkowshik.in/",
     ogImage: "default-og.jpg",

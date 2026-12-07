@@ -21,6 +21,13 @@ const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
+
+const linkClass =
+  "hover:text-accent underline decoration-dashed underline-offset-4";
+const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
+// Each library name links to my merged pull requests there.
+const mergedPrs = (repo: string) =>
+  `https://github.com/${repo}/pulls?q=is%3Apr+author%3Abkowshik+is%3Amerged`;
 ---
 
 <Layout>
@@ -35,24 +42,48 @@ const homePath = getRelativeLocaleUrl(locale, "");
       <blockquote
         class="border-s-accent/80 mt-4 border-s-4 pl-4 text-lg italic opacity-80 sm:mt-8"
       >
-        Brain-Computer Interfaces
+        Everything, one thought away.
       </blockquote>
 
       <div class="mt-8 space-y-6">
         <p>
-          I work in NeuroAI 🧠. I take raw neural
-          signal and build the machine learning and deep learning models that
-          turn it into insight 💡 — and take them all the way to deployment as
-          data products 📦, not notebooks. I'm a builder at heart 🛠️ — I own
-          problems end to end, from the first messy dataset to a working system.
+          I work on brain-computer interfaces. Most days that means decoding
+          EEG: reading a few seconds of electrical activity from the scalp and
+          working out what the person meant to do, such as which hand they
+          imagined moving.
         </p>
 
         <p>
-          I'm building toward brain-computer interfaces 🤖. The decoding work I
-          do now is the groundwork: the better a model reads meaning from neural
-          signals, the closer those interfaces come to being real. That's
-          where I'm headed.
-          🚀
+          A decoder usually needs a long calibration session with each new
+          person. My research asks how well one can do from a handful of
+          labelled trials instead.
+        </p>
+
+        <p>
+          I build in the open.
+          <a class={linkClass} href="https://ventris-tools.github.io/ventris/"
+            >Ventris</a
+          >
+          shows an EEG recording in your browser, so you can understand a signal before
+          you write any code. I fix what I find broken in the libraries the field
+          shares, mainly
+          <a class={linkClass} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
+          <a class={linkClass} href={mergedPrs("braindecode/braindecode")}
+            >braindecode</a
+          >
+          and Meta's
+          <a class={linkClass} href={mergedPrs("facebookresearch/neuroai")}
+            >NeuroAI</a
+          >. In
+          <a class={linkClass} href="https://github.com/bkowshik/engram"
+            >Engram</a
+          >
+          I draw the papers I read, so that I understand and remember them.
+        </p>
+
+        <p>
+          If you work on BCIs,
+          <a class={linkClass} href={mailUrl}>write to me</a>.
         </p>
       </div>
     </section>
@@ -93,12 +124,16 @@ const homePath = getRelativeLocaleUrl(locale, "");
       )
     }
 
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
+    {
+      sortedPosts.length > 0 && (
+        <div class="my-8 text-center">
+          <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
+            {t.home.allPosts}
+            <IconArrowRight class="inline-block rtl:-rotate-180" />
+          </LinkButton>
+        </div>
+      )
+    }
   </main>
   <Footer />
 </Layout>

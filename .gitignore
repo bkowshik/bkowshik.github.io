@@ -30,3 +30,6 @@ yarn.lock
 
 # pagefind
 public/pagefind
+
+# Claude Code local files
+.claude/

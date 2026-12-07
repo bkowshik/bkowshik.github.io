@@ -13,7 +13,6 @@ npm run build   # production build → dist/
 ## Structure
 
 - `src/pages/index.astro` — landing page
-- `src/content/pages/` — about, projects, now (markdown)
 - `src/content/posts/` — blog posts (markdown / mdx)
 - `astro-paper.config.ts` — site config (title, socials, etc.)
 

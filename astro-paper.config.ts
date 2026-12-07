@@ -7,7 +7,7 @@ export default defineAstroPaperConfig({
     description:
       "Senior data scientist working on noisy real-world sensor data. Moving toward neurotech and biosignal applications.",
     author: "Bhargav Kowshik",
-    profile: "https://bkowshik.in/about",
+    profile: "https://bkowshik.in/",
     ogImage: "default-og.jpg",
     lang: "en",
     timezone: "Asia/Kolkata",
@@ -21,7 +21,6 @@ export default defineAstroPaperConfig({
   features: {
     lightAndDarkMode: true,
     dynamicOgImage: true,
-    showArchives: true,
     showBackButton: true,
     editPost: { enabled: false },
     search: "pagefind",

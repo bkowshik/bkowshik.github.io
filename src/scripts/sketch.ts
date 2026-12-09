@@ -1,18 +1,12 @@
-// Drawing helpers for the landing page's hand-made look: pencil grid lines,
-// watercolour washes and a simulated EEG signal. Everything is seeded, so a
-// figure draws the same way on every visit.
+// Drawing helpers for the landing page's hand-made picture: pencil grid
+// lines, a watercolour wash and a simulated EEG signal. Everything is seeded,
+// so the picture draws the same way on every visit.
 
 export type Palette = {
   ink: string;
   inkSoft: string;
-  muted: string;
-  accent: string;
   violet: string;
-  blue: string;
-  sand: string;
-  amber: string;
   grid: string;
-  sans: string;
 };
 
 export function readPalette(): Palette {
@@ -21,18 +15,12 @@ export function readPalette(): Palette {
   return {
     ink: v("--foreground"),
     inkSoft: v("--ink-soft"),
-    muted: v("--muted-foreground"),
-    accent: v("--accent"),
     violet: v("--wc-violet"),
-    blue: v("--wc-blue"),
-    sand: v("--wc-sand"),
-    amber: v("--wc-amber"),
     grid: v("--grid-line"),
-    sans: v("--font-instrument-sans") || "sans-serif",
   };
 }
 
-export function seeded(seed: number) {
+function seeded(seed: number) {
   let s = seed | 0;
   return () => {
     s = (s + 0x6d2b79f5) | 0;
@@ -42,7 +30,7 @@ export function seeded(seed: number) {
   };
 }
 
-export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 export const smooth = (a: number, b: number, x: number) => {
   const t = clamp01((x - a) / (b - a));
@@ -128,7 +116,7 @@ function roughRect(
   ctx.closePath();
 }
 
-// One square of watercolour: layered translucent washes with ragged edges,
+// A patch of watercolour: layered translucent washes with ragged edges,
 // a darker rim where the pigment pooled, and paper grain lifted out.
 export function makeWash(color: string, seed: number, size = 64) {
   const canvas = document.createElement("canvas");
@@ -179,23 +167,12 @@ export function makeWash(color: string, seed: number, size = 64) {
   return canvas;
 }
 
-export function makeWashes(colors: Record<string, string>, variants = 5) {
-  const out: Record<string, HTMLCanvasElement[]> = {};
-  Object.entries(colors).forEach(([name, color], ci) => {
-    out[name] = Array.from({ length: variants }, (_, i) =>
-      makeWash(color, 101 + ci * 31 + i * 7)
-    );
-  });
-  return out;
-}
-
 // Simulated EEG. Every PERIOD seconds a cue asks for an imagined left or right
 // hand movement, and the 8–12 Hz mu rhythm over the opposite motor cortex
 // (C4 for the left hand, C3 for the right) quietens for a few seconds.
-export const CHANNELS = ["Fz", "C3", "Cz", "C4", "Pz", "Oz"];
-export const C3 = 1;
+const C3 = 1;
 export const C4 = 3;
-export const PERIOD = 4.5;
+const PERIOD = 4.5;
 const TAU = Math.PI * 2;
 
 const PROFILES = [
@@ -214,10 +191,10 @@ const PHASES = (() => {
   );
 })();
 
-export const cueIndex = (t: number) => Math.floor((t - 1) / PERIOD);
+const cueIndex = (t: number) => Math.floor((t - 1) / PERIOD);
 export const cueTime = (k: number) => k * PERIOD + 1;
-export const isLeft = (k: number) => ((k % 2) + 2) % 2 === 0;
-export const cueTarget = (k: number) => (isLeft(k) ? C4 : C3);
+const isLeft = (k: number) => ((k % 2) + 2) % 2 === 0;
+const cueTarget = (k: number) => (isLeft(k) ? C4 : C3);
 
 // How much of the mu rhythm survives on channel ch at time t.
 function erd(ch: number, t: number) {
@@ -227,7 +204,7 @@ function erd(ch: number, t: number) {
   return 1 - 0.85 * smooth(0.3, 0.9, d) * (1 - smooth(2.8, 3.6, d));
 }
 
-export function eegSample(ch: number, t: number) {
+function eegSample(ch: number, t: number) {
   const p = PROFILES[ch];
   const ph = PHASES[ch];
   const burst =

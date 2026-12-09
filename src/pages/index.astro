@@ -2,21 +2,18 @@
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
-import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
 import IconArrowUpRight from "@/assets/icons/IconArrowUpRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import HeroSketch from "@/components/HeroSketch.astro";
-import PencilGrid from "@/components/PencilGrid.astro";
-import Story from "@/components/Story.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-const { posts: postsConfig } = config;
+const { posts: postsConfig, site } = config;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -27,57 +24,30 @@ const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
 
-const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
-// Each library row links to my merged pull requests there.
+const social = (name: string) =>
+  config.socials.find(socialLink => socialLink.name === name)?.url;
+const mailUrl = social("mail");
+const githubUrl = social("github");
+// Each library name links to my merged pull requests there.
 const mergedPrs = (repo: string) =>
   `https://github.com/${repo}/pulls?q=is%3Apr+author%3Abkowshik+is%3Amerged`;
-const libraries = [
-  { name: "MOABB", repo: "NeuroTechX/moabb" },
-  { name: "braindecode", repo: "braindecode/braindecode" },
-  { name: "NeuroAI", repo: "facebookresearch/neuroai", by: "Meta" },
-];
 // The single-subject track; the cross-subject track adds "-cross-subject".
 const rehab =
   "https://www.kaggle.com/competitions/low-cost-motor-imagery-decoding-for-rehab";
 
-const story = [
-  {
-    title: "Reading the scalp",
-    body: "Each line is a few seconds of electrical activity under one electrode. Somewhere in there is what the person meant to do.",
-  },
-  {
-    title: "Which hand?",
-    body: "Imagining the left hand quietens the 8–12 Hz rhythm over the right motor cortex, at C4. Imagining the right hand quietens C3. A decoder learns to tell the two apart.",
-  },
-  {
-    title: "Research",
-    body: "A decoder usually needs a long calibration session with each new person.",
-  },
-  {
-    title: "A handful of trials",
-    body: "My research asks how well one can do from a handful of labelled trials instead.",
-  },
-];
-
+const link =
+  "decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors";
+const body = "text-ink-soft font-serif text-[1.15rem] leading-relaxed";
+const row =
+  "border-border grid gap-2 border-t py-8 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-10 sm:py-10";
+const rowHeading = "text-foreground pt-1 font-sans text-sm font-semibold";
 const pill =
   "border-border bg-surface text-ink-soft hover:border-foreground/30 hover:text-foreground inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-sans text-[13px] transition-colors";
 const primary =
   "bg-foreground text-background inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-sans text-[13px] transition-opacity hover:opacity-85";
-const sectionHeading =
-  "font-serif text-[2rem] leading-tight tracking-[-0.01em]";
-const body = "text-ink-soft font-serif text-[1.15rem] leading-relaxed";
 ---
 
 <Layout>
-  <div aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-1">
-    <div
-      data-progress
-      class="bg-wc-sand h-full origin-left"
-      style="transform: scaleX(0)"
-    >
-    </div>
-  </div>
-
   <Header wide />
   <main
     id="main-content"
@@ -87,111 +57,88 @@ const body = "text-ink-soft font-serif text-[1.15rem] leading-relaxed";
   >
     <section
       id="hero"
-      class="grid items-center gap-8 pt-8 pb-4 md:grid-cols-[1.15fr_1fr] md:gap-14 md:pt-14 md:pb-0"
+      class="grid items-center gap-10 pt-10 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-16 md:pt-20 md:pb-24"
     >
-      <HeroSketch
-        class="order-last h-[260px] sm:h-[340px] md:order-first md:h-[440px]"
-      />
-
       <div>
         <h1
-          class="rise font-serif text-[2.5rem] leading-[1.08] tracking-[-0.015em] sm:text-[3.2rem]"
+          class="rise font-serif text-[3rem] leading-[1.02] tracking-[-0.02em] sm:text-[4.25rem]"
+        >
+          {site.author}
+        </h1>
+        <p
+          class="rise text-muted-foreground mt-4 font-serif text-[1.45rem] italic"
+          style="--delay: 80ms"
         >
           Everything, one thought away.
-        </h1>
-        <p class:list={["rise mt-6", body]} style="--delay: 100ms">
+        </p>
+        <p class:list={["rise mt-7 max-w-xl", body]} style="--delay: 160ms">
           I work on brain-computer interfaces. Most days that means decoding
           EEG: reading a few seconds of electrical activity from the scalp and
           working out what the person meant to do, such as which hand they
           imagined moving.
         </p>
-        <div class="rise mt-7 flex flex-wrap gap-2.5" style="--delay: 200ms">
-          <a class={primary} href="#research">
-            See the research
-            <IconArrowNarrowUp class="size-3.5 rotate-180" />
+        <div class="rise mt-8 flex flex-wrap gap-2.5" style="--delay: 240ms">
+          <a class={primary} href={mailUrl}>Write to me</a>
+          <a class={pill} href={githubUrl}>
+            GitHub <IconArrowUpRight class="size-3.5" />
           </a>
-          <a class={pill} href={mailUrl}>Write to me</a>
         </div>
       </div>
+
+      <HeroSketch class="h-[240px] sm:h-[320px] md:h-[440px]" />
     </section>
 
-    <Story id="research" steps={story} />
-
-    <section id="competitions" class="mx-auto max-w-2xl pt-20 pb-10 sm:pt-28">
-      <h2 class={sectionHeading}>Competitions</h2>
-      <article
-        class="border-border bg-surface mt-6 rounded-[10px] border p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
-      >
-        <p
-          class="text-muted-foreground flex items-center gap-2 font-sans text-[13px]"
-        >
-          <span class="bg-wc-amber inline-block size-3 rounded-[2px] opacity-85"
-          ></span>
-          Kaggle · ongoing
-        </p>
-        <h3 class="text-foreground mt-3 font-sans text-[1.05rem] font-semibold">
-          Low Cost Motor Imagery Decoding for Rehab
-        </h3>
-        <p class:list={["mt-2", body]}>
-          Decoding imagined movement from a low-cost EEG headset for
-          robot-assisted stroke rehabilitation. I'm taking part in both tracks.
-        </p>
-        <div class="mt-5 flex flex-wrap gap-2.5">
-          <a class={pill} href={`${rehab}/`}>
-            Single-subject track <IconArrowUpRight class="size-3.5" />
-          </a>
-          <a class={pill} href={`${rehab}-cross-subject/`}>
-            Cross-subject track <IconArrowUpRight class="size-3.5" />
-          </a>
-        </div>
-      </article>
-    </section>
-
-    <section id="open-source" class="mx-auto max-w-2xl py-10">
-      <h2 class={sectionHeading}>Open source</h2>
-      <p class:list={["mt-4", body]}>
-        MOABB, braindecode and Meta's NeuroAI are libraries the field shares. I
-        fix what I find broken in them.
+    <section id="research" class={row}>
+      <h2 class={rowHeading}>Research</h2>
+      <p class:list={["max-w-2xl", body]}>
+        A decoder usually needs a long calibration session with each new person.
+        My research asks how well one can do from a handful of labelled trials
+        instead.
       </p>
-      <ul class="border-border divide-border mt-6 divide-y border-y">
-        {
-          libraries.map(({ name, repo, by }) => (
-            <li class="flex items-center gap-4 py-3.5">
-              <span class="font-sans text-[15px] font-semibold">
-                {by && (
-                  <span class="text-muted-foreground font-normal">{by} </span>
-                )}
-                {name}
-              </span>
-              <span class="text-muted-foreground hidden min-w-0 truncate font-mono text-xs sm:inline">
-                {repo}
-              </span>
-              <a class:list={[pill, "ms-auto shrink-0"]} href={mergedPrs(repo)}>
-                Merged PRs <IconArrowUpRight class="size-3.5" />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
     </section>
 
-    <section id="contact" class="relative isolate py-24 text-center sm:py-32">
-      <PencilGrid class="-z-10" />
-      <h2
-        class="mx-auto max-w-xl font-serif text-[2.4rem] leading-[1.12] tracking-[-0.015em] sm:text-[3.2rem]"
+    <section id="competitions" class={row}>
+      <h2 class={rowHeading}>Competitions</h2>
+      <p class:list={["max-w-2xl", body]}>
+        Low Cost Motor Imagery Decoding for Rehab (Kaggle, ongoing): decoding
+        imagined movement from a low-cost EEG headset for robot-assisted stroke
+        rehabilitation. I'm taking part in the
+        <a class={link} href={`${rehab}/`}>single-subject</a>
+        and
+        <a class={link} href={`${rehab}-cross-subject/`}>cross-subject</a>
+        tracks.
+      </p>
+    </section>
+
+    <section id="open-source" class={row}>
+      <h2 class={rowHeading}>Open source</h2>
+      <p class:list={["max-w-2xl", body]}>
+        <a class={link} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
+        <a class={link} href={mergedPrs("braindecode/braindecode")}
+          >braindecode</a
+        >
+        and Meta's
+        <a class={link} href={mergedPrs("facebookresearch/neuroai")}>NeuroAI</a>
+        are libraries the field shares. I fix what I find broken in them.
+      </p>
+    </section>
+
+    <section id="contact" class="border-border border-t py-20 sm:py-28">
+      <p
+        class="font-serif text-[2.2rem] leading-[1.15] tracking-[-0.015em] sm:text-[3rem]"
       >
         If you work on BCIs,
         <a
           class="decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-[0.14em] transition-colors"
           href={mailUrl}>write to me</a
         >.
-      </h2>
+      </p>
     </section>
 
     {
       featuredPosts.length > 0 && (
-        <section id="featured" class="mx-auto max-w-2xl pt-12 pb-6">
-          <h2 class={sectionHeading}>{t.home.featured}</h2>
+        <section id="featured" class="border-border border-t pt-12 pb-6">
+          <h2 class="font-serif text-[2rem]">{t.home.featured}</h2>
           <ul>
             {featuredPosts.map(data => (
               <Card variant="h3" {...data} />
@@ -203,8 +150,8 @@ const body = "text-ink-soft font-serif text-[1.15rem] leading-relaxed";
 
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="mx-auto max-w-2xl pt-12 pb-6">
-          <h2 class={sectionHeading}>{t.home.recentPosts}</h2>
+        <section id="recent-posts" class="border-border border-t pt-12 pb-6">
+          <h2 class="font-serif text-[2rem]">{t.home.recentPosts}</h2>
           <ul>
             {recentPosts.slice(0, postsConfig.perIndex).map(data => (
               <Card variant="h3" {...data} />
@@ -256,27 +203,5 @@ const body = "text-ink-soft font-serif text-[1.15rem] leading-relaxed";
     if (indexLayout?.layout) {
       sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
     }
-  });
-
-  // Reading progress along the top edge.
-  let onScroll: (() => void) | null = null;
-  document.addEventListener("astro:page-load", () => {
-    const bar = document.querySelector<HTMLElement>("[data-progress]");
-    if (onScroll) window.removeEventListener("scroll", onScroll);
-    if (!bar) return;
-    let queued = false;
-    const update = () => {
-      queued = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-    };
-    onScroll = () => {
-      if (!queued) {
-        queued = true;
-        requestAnimationFrame(update);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    update();
   });
 </script>

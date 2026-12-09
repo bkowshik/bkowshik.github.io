@@ -10,9 +10,6 @@
   --color-surface: var(--surface);
   --color-border: var(--border);
   --color-wc-violet: var(--wc-violet);
-  --color-wc-blue: var(--wc-blue);
-  --color-wc-sand: var(--wc-sand);
-  --color-wc-amber: var(--wc-amber);
   --font-app: var(--font-instrument-sans);
   --font-sans: var(--font-instrument-sans);
   --font-serif: var(--font-source-serif);
@@ -20,7 +17,7 @@
   --font-mono: var(--font-google-sans-code);
 }
 
-/* Light theme values: warm paper, ink, pencil lines and watercolour */
+/* Light theme values: warm paper, ink, pencil lines and a violet wash */
 :root,
 [data-theme="light"] {
   --background: #faf9f5;
@@ -34,9 +31,6 @@
   --border: #e5e2d7;
   --grid-line: rgba(20, 20, 19, 0.09);
   --wc-violet: #9f90f0;
-  --wc-blue: #7fb1ef;
-  --wc-sand: #d8d3c1;
-  --wc-amber: #f2c063;
 }
 
 /* Dark theme values: the same paper by lamplight */
@@ -52,7 +46,4 @@
   --border: #353430;
   --grid-line: rgba(238, 237, 231, 0.07);
   --wc-violet: #9a8cf0;
-  --wc-blue: #78a9e6;
-  --wc-sand: #5d5a50;
-  --wc-amber: #e0ae55;
 }

@@ -7,28 +7,30 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-app: var(--font-google-sans-code);
+  --font-app: var(--font-instrument-sans);
+  --font-display: var(--font-instrument-serif);
+  --font-mono: var(--font-google-sans-code);
 }
 
-/* Light theme values */
+/* Light theme values: warm paper, ink, and a teal signal colour */
 :root,
 [data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
+  --background: #f9f8f4;
+  --foreground: #1b1b1d;
+  --accent: #0f766e;
   --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
+  --muted: #efede6;
+  --muted-foreground: #64646a;
+  --border: #e2dfd6;
 }
 
-/* Dark theme values */
+/* Dark theme values: near-black, soft white, and the same teal, lit up */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  --background: #0c0f13;
+  --foreground: #e7e6e2;
+  --accent: #5eead4;
+  --accent-foreground: #062925;
+  --muted: #161b22;
+  --muted-foreground: #9aa2ac;
+  --border: #232a33;
 }

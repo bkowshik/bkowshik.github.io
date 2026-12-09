@@ -19,13 +19,13 @@ import config from "./astro-paper.config";
 import { readdirSync, readFileSync } from "node:fs";
 
 // Drafts are built so their link can be shared; the sitemap leaves them out.
-const POSTS = "src/content/posts";
+const POSTS = new URL("./src/content/posts/", import.meta.url);
 const drafts = readdirSync(POSTS, { recursive: true })
   .map(String)
   .filter(f => /\.mdx?$/.test(f))
   .filter(f =>
     /^draft:\s*true\s*$/m.test(
-      readFileSync(`${POSTS}/${f}`, "utf8").split(/^---$/m)[1] ?? ""
+      readFileSync(new URL(f, POSTS), "utf8").split(/^---$/m)[1] ?? ""
     )
   )
   .map(f => `/posts/${f.replace(/\.mdx?$/, "")}`);

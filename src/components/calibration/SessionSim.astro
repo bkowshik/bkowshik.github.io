@@ -1,35 +1,36 @@
 ---
 import Figure from "./Figure.astro";
-import { SESSION_TRIALS } from "./data";
+import { CALIBRATION_RUNS, RUN_TRIALS, SECONDS_PER_TRIAL } from "./data";
 
-const RUNS = 6;
-const perRun = SESSION_TRIALS / RUNS;
+const total = CALIBRATION_RUNS * RUN_TRIALS;
 let seed = 7;
 const rand = () => {
   seed = (seed * 16807) % 2147483647;
   return seed / 2147483647;
 };
-const runs = Array.from({ length: RUNS }, () => {
-  const cues = Array.from({ length: perRun }, (_, i) => i % 4);
+const runs = Array.from({ length: CALIBRATION_RUNS }, () => {
+  const cues = Array.from({ length: RUN_TRIALS }, (_, i) => i % 2);
   for (let i = cues.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [cues[i], cues[j]] = [cues[j], cues[i]];
   }
   return cues;
 });
+const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
 ---
 
-<Figure simulated={false}>
+<Figure wide>
   <slot name="headline" slot="headline" />
-  <div class="sim panel" data-sim>
+  <div class="sim" data-sim>
     <div class="sim-top">
       <div class="sim-screen" aria-hidden="true">
         <span class="sim-cross" data-cross>+</span>
         <span class="sim-arrow" data-arrow></span>
+        <span class="sim-bar" data-bar></span>
       </div>
       <div class="sim-side">
         <p class="readout" data-status>
-          {SESSION_TRIALS} trials in {RUNS} runs · about 36 minutes
+          {total} trials in {CALIBRATION_RUNS} runs · about {minutes} minutes
         </p>
         <p class="sim-phase" data-phase>
           Press start to sit through it. Skip ahead whenever you like.
@@ -43,11 +44,14 @@ const runs = Array.from({ length: RUNS }, () => {
     </div>
     <div class="sim-grid" aria-hidden="true">
       {
-        runs.map(run => (
-          <div class="sim-run">
-            {run.map(c => (
-              <span class="sq" data-c={c} />
-            ))}
+        runs.map((run, r) => (
+          <div>
+            <span class="sim-run-label">Run {r + 1}</span>
+            <div class="sim-squares">
+              {run.map(c => (
+                <span class="sq" data-c={c} />
+              ))}
+            </div>
           </div>
         ))
       }
@@ -57,24 +61,33 @@ const runs = Array.from({ length: RUNS }, () => {
 </Figure>
 
 <style>
+  .sim {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 60rem) {
+    .sim {
+      grid-template-columns: 20rem minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+  }
   .sim-top {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 1rem;
-    align-items: center;
-    margin-bottom: 1rem;
   }
   .sim-screen {
     position: relative;
-    flex: 0 0 auto;
-    width: 9rem;
-    height: 6.5rem;
-    border-radius: 0.375rem;
+    width: 100%;
+    max-width: 20rem;
+    aspect-ratio: 16 / 10;
+    border-radius: 0.5rem;
     background: #101114;
     color: #f2f2f2;
     display: grid;
     place-items: center;
-    font-size: 2.25rem;
+    font-size: 2.75rem;
     line-height: 1;
   }
   .sim-cross,
@@ -82,10 +95,18 @@ const runs = Array.from({ length: RUNS }, () => {
     grid-area: 1 / 1;
   }
   .sim-arrow {
-    font-size: 3.25rem;
+    font-size: 4rem;
+    color: #e5484d;
+  }
+  .sim-bar {
+    position: absolute;
+    top: calc(50% - 0.35rem);
+    height: 0.7rem;
+    width: 0;
+    border-radius: 2px;
+    background: #4f8ff7;
   }
   .sim-side {
-    flex: 1 1 14rem;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -94,23 +115,40 @@ const runs = Array.from({ length: RUNS }, () => {
     margin: 0;
   }
   .sim-phase {
-    font-size: 0.9rem;
-    color: var(--muted-foreground);
+    font-size: 0.95rem;
+    color: var(--ink-soft);
     min-height: 1.4em;
   }
   .sim-buttons {
     display: flex;
     gap: 0.5rem;
   }
-  .sim-run {
+  .sim-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .sim-run-label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+  }
+  .sim-squares {
     display: grid;
-    grid-template-columns: repeat(48, minmax(0, 1fr));
-    gap: 2px;
-    margin-bottom: 6px;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 4px;
+  }
+  @media (min-width: 40rem) {
+    .sim-squares {
+      grid-template-columns: repeat(40, minmax(0, 1fr));
+      gap: 3px;
+    }
   }
   .sq {
     aspect-ratio: 1;
-    border-radius: 1px;
+    border-radius: 2px;
     background: var(--muted);
   }
   .sq.done {
@@ -119,22 +157,16 @@ const runs = Array.from({ length: RUNS }, () => {
   .sq.now {
     background: var(--accent);
   }
-  @media (max-width: 640px) {
-    .sim-run {
-      gap: 1px;
-    }
-  }
 </style>
 
 <script>
   import { onPage } from "./client";
+  import { SECONDS_PER_TRIAL as TRIAL } from "./data";
 
-  const TRIAL = 7.5;
+  const IMAGINE = 5;
   const CUES = [
-    ["←", "left hand"],
-    ["→", "right hand"],
-    ["↓", "feet"],
-    ["↑", "tongue"],
+    ["←", "left"],
+    ["→", "right"],
   ];
 
   const clock = (s: number) =>
@@ -146,9 +178,10 @@ const runs = Array.from({ length: RUNS }, () => {
     const q = <T extends HTMLElement>(sel: string) =>
       root.querySelector<T>(sel)!;
     const squares = Array.from(root.querySelectorAll<HTMLElement>(".sq"));
-    const [cross, arrow, status, phase, summary] = [
+    const [cross, arrow, bar, status, phase, summary] = [
       "[data-cross]",
       "[data-arrow]",
+      "[data-bar]",
       "[data-status]",
       "[data-phase]",
       "[data-summary]",
@@ -180,22 +213,29 @@ const runs = Array.from({ length: RUNS }, () => {
       if (done >= squares.length) {
         cross.textContent = "";
         arrow.textContent = "";
-        phase.textContent = "Session over.";
+        bar.style.width = "0";
+        phase.textContent = "Calibration over. Now the decoder can be trained.";
         status.textContent = `${squares.length} of ${squares.length} trials · ${clock(total)} elapsed`;
         return;
       }
       const t = elapsed % TRIAL;
-      const [glyph, name] = CUES[Number(squares[done].dataset.c)];
-      cross.textContent = t < 6 ? "+" : "";
-      arrow.textContent = t >= 2 && t < 3.25 ? glyph : "";
+      const c = Number(squares[done].dataset.c);
+      const [glyph, side] = CUES[c];
+      cross.textContent = t < 8 ? "+" : "";
+      arrow.textContent = t >= 3 && t < 4.25 ? glyph : "";
+      const grow = t >= 4.25 && t < 8 ? (t - 4.25) / 3.75 : 0;
+      bar.style.width = `${grow * 40}%`;
+      bar.style.left = c ? "50%" : `${50 - grow * 40}%`;
       phase.textContent =
         t < 2
           ? "Look at the cross."
-          : t < 3.25
-            ? `Cue: imagine moving your ${name}.`
-            : t < 6
-              ? `Keep imagining your ${name}.`
-              : "Rest.";
+          : t < 3
+            ? "A beep: the cue is coming."
+            : t < 4.25
+              ? `Cue: imagine squeezing your ${side} hand.`
+              : t < 8
+                ? `Keep imagining your ${side} hand.`
+                : "Rest.";
       status.textContent = `Trial ${done + 1} of ${squares.length} · ${clock(elapsed)} elapsed · about ${Math.ceil((total - elapsed) / 60)} min left`;
       if (elapsed >= 2 * TRIAL) skip.hidden = false;
     }
@@ -205,7 +245,7 @@ const runs = Array.from({ length: RUNS }, () => {
       skipping = null;
       start.textContent = "Restart";
       skip.hidden = true;
-      summary.textContent = `That was ${squares.length} labelled trials and about ${Math.round(total / 60)} minutes, roughly ${Math.round((squares.length * 4) / 60)} of them spent imagining.`;
+      summary.textContent = `That was ${squares.length} labelled trials, ${squares.length / 2} of each hand, in about ${Math.round(total / 60)} minutes, ${Math.round((squares.length * IMAGINE) / 60)} of them spent imagining.`;
     }
 
     function frame(ts: number) {

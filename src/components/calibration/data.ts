@@ -1,81 +1,28 @@
-/** Placeholder per-person curves, simulated deterministically until the real ones are computed. */
+/** The post's numbers, from analysis/calibration on Dreyer2023 (87 people) and BNCI2014_001 (9 people, two days). */
 
-export const K = [1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 60];
+import raw from "./calibration.json";
+
+export const K = raw.dreyer.k;
 export const K_MAX = K[K.length - 1];
-export const K_DAYS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 52];
+export const K_DAYS = raw.bnci.k;
 export const TEST_PER_CLASS = 20;
 export const TEST_N = 2 * TEST_PER_CLASS;
-export const NEXT_DAY_N = 144;
-export const SECONDS_PER_TRIAL = 7.5;
-export const SESSION_TRIALS = 288;
+export const SECONDS_PER_TRIAL = raw.dreyer.trialSeconds;
+export const CALIBRATION_RUNS = 2;
+export const RUN_TRIALS = 40;
 export const BAR = 0.7;
 
 export const minutes = (k: number) => (2 * k * SECONDS_PER_TRIAL) / 60;
 
-export type Person = { id: number; own: number[]; strangers: number };
-export type DayPerson = { id: string; sameDay: number[]; nextDay: number[] };
-
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function normal(rand: () => number) {
-  const u = Math.max(rand(), 1e-12);
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
-}
-
-const quantize = (p: number, n: number) =>
-  Math.round(Math.min(1, Math.max(0, p)) * n) / n;
-
-const rise = (ceiling: number, k: number, tau: number) =>
-  0.5 + (ceiling - 0.5) * (1 - Math.exp(-k / tau));
-
-function simulatePeople(): Person[] {
-  const rand = mulberry32(2026);
-  return Array.from({ length: 87 }, (_, i) => {
-    const ceiling = 0.5 + 0.46 * Math.pow(rand(), 1.1);
-    const tau = 6 + 16 * rand();
-    const block = 0.03 * normal(rand);
-    const own = K.map(k =>
-      quantize(rise(ceiling, k, tau) + block + 0.03 * normal(rand), TEST_N)
-    );
-    const share = 0.15 + 0.6 * rand();
-    const strangers = quantize(
-      0.5 + (ceiling - 0.5) * share + block + 0.03 * normal(rand),
-      TEST_N
-    );
-    return { id: i + 1, own, strangers };
-  });
-}
-
-function simulateDays(): DayPerson[] {
-  const rand = mulberry32(9);
-  return Array.from({ length: 9 }, (_, i) => {
-    const ceiling = 0.55 + 0.38 * rand();
-    const tau = 5 + 12 * rand();
-    const keep = 0.3 + 0.6 * rand();
-    const sameDay = K_DAYS.map(k =>
-      quantize(rise(ceiling, k, tau) + 0.03 * normal(rand), TEST_N)
-    );
-    const nextDay = K_DAYS.map(k =>
-      quantize(
-        0.5 + (rise(ceiling, k, tau) - 0.5) * keep + 0.02 * normal(rand),
-        NEXT_DAY_N
-      )
-    );
-    return { id: `A0${i + 1}`, sameDay, nextDay };
-  });
-}
-
-export const people = simulatePeople();
-export const days = simulateDays();
+export type Person = (typeof raw.dreyer.people)[number];
+export const people: Person[] = raw.dreyer.people;
+export const days = raw.bnci.people;
+export const channels = raw.dreyer.channels;
+const cz = raw.dreyer.pos[channels.indexOf("Cz")];
+/** Electrode positions on a head of radius 1, centred on Cz as EEGLAB draws them. */
+export const positions = raw.dreyer.pos.map(
+  ([x, y]) => [x - cz[0], y - cz[1]] as [number, number]
+);
 
 export function quantile(values: number[], q: number) {
   const s = [...values].sort((a, b) => a - b);
@@ -85,7 +32,7 @@ export function quantile(values: number[], q: number) {
   return s[lo] + (s[hi] - s[lo]) * (pos - lo);
 }
 
-function crossing(curve: number[], level: number): number | null {
+export function crossing(curve: number[], level: number): number | null {
   if (curve[0] >= level) return K[0];
   for (let i = 1; i < curve.length; i++) {
     if (curve[i] >= level) {
@@ -108,6 +55,14 @@ function chanceThreshold(n: number, alpha = 0.05) {
     if (tail > alpha) return (m + 1) / n;
   }
   return 1;
+}
+
+function correlation(a: number[], b: number[]) {
+  const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
+  const [ma, mb] = [mean(a), mean(b)];
+  const dot = (u: number[], mu: number, v: number[], mv: number) =>
+    u.reduce((s, x, i) => s + (x - mu) * (v[i] - mv), 0);
+  return dot(a, ma, b, mb) / Math.sqrt(dot(a, ma, a, ma) * dot(b, mb, b, mb));
 }
 
 const column = (i: number) => people.map(p => p.own[i]);
@@ -143,12 +98,30 @@ export const stats = {
       Math.min(...people.flatMap(p => [...p.own, p.strangers])) * 10
     ) / 10
   ),
-  daysNextLower: days.filter(d => d.nextDay[d.nextDay.length - 1] < d.sameDay[d.sameDay.length - 1]).length,
+  daysNextLower: days.filter(
+    d => d.nextDay[d.nextDay.length - 1] < d.sameDay[d.sameDay.length - 1]
+  ).length,
+  daysMaxChange: Math.max(
+    ...days.map(d =>
+      Math.abs(d.nextDay[d.nextDay.length - 1] - d.sameDay[d.sameDay.length - 1])
+    )
+  ),
+  bothBelowChance: people.filter(
+    p => p.own[last] < chanceThreshold(TEST_N) && p.strangers < chanceThreshold(TEST_N)
+  ).length,
+  strangersBetter: people.filter(p => p.strangers > p.own[last]).length,
+  ownStrangersCorrelation: correlation(
+    people.map(p => p.own[last]),
+    people.map(p => p.strangers)
+  ),
 };
 
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
-export const round = (v: number | null) => (v === null ? "—" : String(Math.round(v)));
+export const round = (v: number | null) =>
+  v === null ? "—" : String(Math.round(v));
 export const mins = (k: number) => {
   const m = minutes(k);
   return m < 10 ? m.toFixed(1).replace(/\.0$/, "") : String(Math.round(m));
 };
+export const cues = (k: number) =>
+  minutes(k) < 1 ? `${Math.round(minutes(k) * 60)} s` : `${mins(k)} min`;

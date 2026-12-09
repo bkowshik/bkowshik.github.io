@@ -35,23 +35,17 @@
   margin: 3rem 0;
 }
 
-/* A wide figure's graph paper runs past the text column; its chart, title and
-   caption stay on the column unless the figure is also full. */
+/* A wide figure takes the screen's width, up to 80rem; its title and caption
+   stay on the text column. */
 .calib-wide {
-  width: min(calc(100vw - 2rem), 62rem);
-  margin-left: calc(50% - min(calc(50vw - 1rem), 31rem));
+  width: min(calc(100vw - 2rem), 80rem);
+  margin-left: calc(50% - min(calc(50vw - 1rem), 40rem));
 }
 
 .calib-wide > .calib-headline,
-.calib-wide > .calib-caption,
-.calib-wide .calib-paper > * {
+.calib-wide > .calib-caption {
   max-width: 42rem;
   margin-inline: auto;
-}
-
-.calib-wide.calib-full .calib-paper > * {
-  max-width: none;
-  margin-inline: 0;
 }
 
 .calib-paper {
@@ -130,44 +124,7 @@
   color: var(--muted-foreground);
 }
 
-.calib-badge {
-  display: inline-block;
-  margin-right: 0.5rem;
-  padding: 0 0.45rem;
-  border: 1px dashed var(--muted-foreground);
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 
-.ph {
-  text-decoration: underline dotted;
-  text-decoration-color: var(--muted-foreground);
-  text-underline-offset: 3px;
-  cursor: help;
-}
-
-.calib-draft {
-  margin: 0 0 2rem;
-  padding: 0.75rem 1rem;
-  border: 1px dashed var(--muted-foreground);
-  border-radius: 0.75rem;
-  font-family: var(--sans);
-  font-size: 0.9rem;
-  color: var(--ink-soft);
-}
-
-.calib-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.25rem 0 0;
-  font-family: var(--sans);
-}
-
-.app-prose .calib-jump a,
 .calib button,
 .calib select {
   display: inline-block;
@@ -181,7 +138,6 @@
   text-decoration: none;
 }
 
-.app-prose .calib-jump a:first-child,
 .calib button.primary {
   background: var(--foreground);
   color: var(--background);
@@ -416,9 +372,4 @@
 
 .calib-cover-body p + p {
   margin-top: 0.8rem;
-}
-
-.calib-cover .calib-jump {
-  justify-content: center;
-  margin-top: 1.75rem;
 }

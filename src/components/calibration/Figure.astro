@@ -2,21 +2,13 @@
 import "./calibration.css";
 
 type Props = {
-  simulated?: boolean;
   wide?: boolean;
   paper?: boolean;
   reveal?: boolean;
   id?: string;
   class?: string;
 };
-const {
-  simulated = true,
-  wide = false,
-  paper = true,
-  reveal = false,
-  id,
-  class: cls,
-} = Astro.props;
+const { wide = false, paper = true, reveal = false, id, class: cls } = Astro.props;
 ---
 
 <figure
@@ -29,7 +21,6 @@ const {
     <slot />
   </div>
   <figcaption class="calib-caption">
-    {simulated && <span class="calib-badge">Simulated placeholder</span>}
     <slot name="caption" />
   </figcaption>
 </figure>

@@ -1,31 +1,53 @@
 ---
 import Figure from "./Figure.astro";
-import { K_MAX } from "./data";
+import { K_MAX, cues } from "./data";
+
+const hands = ["Left hand", "Right hand"];
 ---
 
-<Figure id="guess">
+<Figure wide id="guess">
   <slot name="headline" slot="headline" />
-  <div class="panel guess" data-guess>
+  <div class="guess" data-guess>
     <label for="guess-k" class="guess-q">
       How many labelled trials of each hand before the typical person's decoder
       is right 70% of the time?
     </label>
-    <input
-      id="guess-k"
-      type="range"
-      min="1"
-      max={K_MAX}
-      step="1"
-      value="1"
-      aria-valuetext="1 trial of each hand, about 15 seconds of cues"
-    />
-    <p class="readout" data-readout>1 trial of each hand · 15 s of cues</p>
-    <div class="guess-squares" aria-hidden="true">
-      {Array.from({ length: 2 * K_MAX }, () => <span class="gsq" />)}
+    <div class="guess-track">
+      <input
+        id="guess-k"
+        type="range"
+        min="1"
+        max={K_MAX}
+        step="1"
+        value="1"
+        aria-valuetext={`1 trial of each hand, about ${cues(1)} of cues`}
+      />
+      {
+        hands.map(h => (
+          <div class="guess-hand" aria-hidden="true">
+            <span class="guess-hand-label">{h}</span>
+            <div class="guess-squares">
+              {Array.from({ length: K_MAX }, () => (
+                <span class="gsq" />
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      <div class="guess-scale" aria-hidden="true">
+        {[1, 10, 20, 30, 40, 50, 60].map(k => (
+          <span style={`--at: ${(k - 0.5) / K_MAX}`}>{k}</span>
+        ))}
+      </div>
     </div>
-    <div class="guess-buttons">
-      <button class="primary" type="button" data-lock>Lock in my guess</button>
-      <button type="button" data-skip>Skip the guess</button>
+    <div class="guess-foot">
+      <p class="guess-readout" data-readout>
+        1 trial of each hand · {cues(1)} of cues
+      </p>
+      <div class="guess-buttons">
+        <button class="primary" type="button" data-lock>Lock in my guess</button>
+        <button type="button" data-skip>Skip the guess</button>
+      </div>
     </div>
     <p class="guess-reveal" data-reveal aria-live="polite" hidden></p>
   </div>
@@ -36,27 +58,80 @@ import { K_MAX } from "./data";
   .guess {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-  }
-  .guess-q {
-    font-weight: 700;
-    color: var(--foreground);
+    gap: 1.25rem;
   }
   .guess p {
     margin: 0;
   }
+  .guess-q {
+    max-width: 40rem;
+    font-family: var(--font-source-serif), Georgia, serif;
+    font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+    line-height: 1.3;
+    color: var(--foreground);
+  }
+  .guess-track {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    --label: 6.5rem;
+  }
+  .guess-track input {
+    width: calc(100% - var(--label));
+    margin: 0 0 0.25rem var(--label);
+  }
+  .guess-hand {
+    display: grid;
+    grid-template-columns: var(--label) minmax(0, 1fr);
+    align-items: center;
+  }
+  .guess-hand-label {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
   .guess-squares {
     display: grid;
-    grid-template-columns: repeat(40, minmax(0, 1fr));
-    gap: 2px;
+    grid-template-columns: repeat(60, minmax(0, 1fr));
+    gap: 3px;
   }
   .gsq {
     aspect-ratio: 1;
-    border-radius: 1px;
+    border-radius: 2px;
     background: var(--muted);
+    transition: background 120ms ease;
   }
   .gsq.on {
     background: var(--c-guess);
+  }
+  .gsq.typical {
+    box-shadow: inset 0 0 0 2px var(--foreground);
+  }
+  .guess-scale {
+    position: relative;
+    height: 1.1rem;
+    margin-left: var(--label);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .guess-scale span {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    transform: translateX(-50%);
+  }
+  .guess-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .guess-readout {
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--foreground);
   }
   .guess-buttons {
     display: flex;
@@ -64,20 +139,33 @@ import { K_MAX } from "./data";
     gap: 0.5rem;
   }
   .guess-reveal {
+    max-width: 44rem;
+    font-size: 1.08rem;
     color: var(--foreground);
     border-left: 3px solid var(--c-guess);
-    padding-left: 0.75rem;
+    padding-left: 0.85rem;
+  }
+  @media (max-width: 640px) {
+    .guess-track {
+      --label: 0rem;
+    }
+    .guess-hand {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+    .guess-squares {
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .guess-scale {
+      display: none;
+    }
   }
 </style>
 
 <script>
   import { onPage, setGuess } from "./client";
-  import { stats, mins, round } from "./data";
-
-  const cost = (k: number) =>
-    15 * k < 60 ? `${15 * k} s` : `${mins(k)} min`;
-  const ph = (s: string | number) =>
-    `<span class="ph" title="Placeholder: computed from simulated data">${s}</span>`;
+  import { stats, mins, cues, round } from "./data";
 
   onPage(() => {
     const root = document.querySelector<HTMLElement>("[data-guess]");
@@ -85,27 +173,35 @@ import { K_MAX } from "./data";
     const input = root.querySelector<HTMLInputElement>("input")!;
     const readout = root.querySelector<HTMLElement>("[data-readout]")!;
     const reveal = root.querySelector<HTMLElement>("[data-reveal]")!;
-    const squares = Array.from(root.querySelectorAll<HTMLElement>(".gsq"));
+    const hands = Array.from(root.querySelectorAll<HTMLElement>(".guess-squares")).map(
+      h => Array.from(h.querySelectorAll<HTMLElement>(".gsq"))
+    );
 
     function update() {
       const k = Number(input.value);
       const trials = k === 1 ? "1 trial" : `${k} trials`;
-      readout.textContent = `${trials} of each hand · ${cost(k)} of cues`;
+      readout.textContent = `${trials} of each hand · ${cues(k)} of cues`;
       input.setAttribute(
         "aria-valuetext",
-        `${trials} of each hand, about ${cost(k)} of cues`
+        `${trials} of each hand, about ${cues(k)} of cues`
       );
-      squares.forEach((s, i) => s.classList.toggle("on", i < 2 * k));
+      for (const squares of hands)
+        squares.forEach((s, i) => s.classList.toggle("on", i < k));
     }
 
     function show(k: number | null) {
       const lead = k === null ? "" : `You guessed ${k}. `;
       const answer =
         stats.cross70 === null
-          ? `On these data the typical person's decoder never reaches 70% within 60 trials of each hand.`
-          : `On these data the typical person's decoder gets there at about ${ph(round(stats.cross70))} trials of each hand, about ${ph(mins(stats.cross70))} minutes of cues, and ${ph(stats.neverBar)} of ${stats.n} people still haven't at 60.`;
-      reveal.innerHTML = `${lead}${answer} The chart below shows where.`;
+          ? `On these data the typical person's decoder never gets there within 60 trials of each hand, and ${stats.neverBar} of ${stats.n} people are still below 70% at 60.`
+          : `On these data the typical person's decoder first gets there at about ${round(stats.cross70)} trials of each hand, ${mins(stats.cross70)} minutes of cues, the squares outlined above, and then hovers around it. ${stats.neverBar} of ${stats.n} people are still below 70% at 60.`;
+      reveal.textContent = `${lead}${answer} The chart below shows where.`;
       reveal.hidden = false;
+      if (stats.cross70 !== null) {
+        const n = Math.round(stats.cross70);
+        for (const squares of hands)
+          squares.forEach((s, i) => s.classList.toggle("typical", i < n));
+      }
       setGuess(k);
     }
 

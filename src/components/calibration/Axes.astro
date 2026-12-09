@@ -1,8 +1,9 @@
 ---
 import { x, y, xTicks, yTicks, W, H, M } from "./chart";
+import { mins } from "./data";
 
-type Props = { minutesClass?: string };
-const { minutesClass } = Astro.props;
+type Props = { minutesFrom?: number };
+const { minutesFrom } = Astro.props;
 ---
 
 <g class="grid">
@@ -31,14 +32,14 @@ const { minutesClass } = Astro.props;
     text-anchor="middle">labelled trials of each hand</text
   >
   <text class="axis-title" x={4} y={M.top - 20}>accuracy</text>
-  <text x={W - M.right - 4} y={y(0.5) + 18} text-anchor="end">coin flip</text>
+  <text x={M.left + 4} y={y(0.5) + 16}>coin flip</text>
 </g>
 {
-  minutesClass && (
-    <g class={minutesClass}>
+  minutesFrom && (
+    <g data-from={minutesFrom}>
       {[20, 40, 60].map(k => (
         <text x={x(k)} y={M.top - 20} text-anchor="middle">
-          {k / 4} min
+          {mins(k)} min
         </text>
       ))}
     </g>

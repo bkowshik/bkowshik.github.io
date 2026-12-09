@@ -3,7 +3,7 @@ import Figure from "./Figure.astro";
 import { people, cast, stats, pct } from "./data";
 import { scale } from "./chart";
 
-const W = 640;
+const W = 960;
 const H = 330;
 const M = { top: 80, right: 16, bottom: 40, left: 48 };
 const last = people[0].own.length - 1;
@@ -22,6 +22,7 @@ const castOf = new Map([
 <Figure wide>
   <slot name="headline" slot="headline" />
   <svg
+    class="strip"
     viewBox={`0 0 ${W} ${H}`}
     role="img"
     aria-label={`For each of ${stats.n} people, two dots: a decoder trained on the other people and one trained on their own trials. Their own trials score higher for ${stats.ownBeatsStrangers} of ${stats.n}.`}
@@ -94,3 +95,11 @@ const castOf = new Map([
   </svg>
   <slot name="caption" slot="caption" />
 </Figure>
+
+<style>
+  @media (max-width: 640px) {
+    .strip text {
+      font-size: calc(var(--fs) * 1.5);
+    }
+  }
+</style>

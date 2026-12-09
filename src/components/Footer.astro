@@ -4,23 +4,13 @@ import Socials from "./Socials.astro";
 
 type Props = {
   noMarginTop?: boolean;
-  wide?: boolean;
 } & HTMLAttributes<"footer">;
 
-const {
-  noMarginTop = false,
-  wide = false,
-  class: className,
-  ...attrs
-} = Astro.props;
+const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 ---
 
 <footer
-  class:list={[
-    wide ? "mx-auto w-full max-w-5xl px-4" : "app-layout",
-    { "mt-auto": !noMarginTop },
-    className,
-  ]}
+  class:list={["site-layout", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
   <div

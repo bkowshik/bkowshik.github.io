@@ -2,7 +2,6 @@
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import LinkButton from "@/components/LinkButton.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -16,19 +15,27 @@ const t = useTranslations(locale);
 
   <main
     id="main-content"
-    class="app-layout flex flex-1 items-center justify-center"
+    class="app-layout flex flex-1 flex-col justify-center py-16"
   >
-    <div class="mb-14 flex flex-col items-center justify-center">
-      <h1 class="text-accent text-9xl font-bold">404</h1>
-      <span aria-hidden="true"> ¯\_(ツ)_/¯ </span>
-      <p class="mt-4 text-2xl sm:text-3xl">{t.notFound.message}</p>
-      <LinkButton
+    <p class="text-muted-foreground font-serif text-[1.3rem] leading-snug">
+      {t.notFound.label}
+    </p>
+    <h1
+      class="mt-1 font-serif text-[2.4rem] leading-[1.1] tracking-[-0.015em] sm:text-[2.8rem]"
+    >
+      {t.notFound.message}
+    </h1>
+    <p class="text-ink-soft mt-5 font-serif text-[1.15rem] leading-relaxed">
+      {t.notFound.description}
+    </p>
+    <p class="mt-8 font-serif text-[1.15rem]">
+      <a
         href={getRelativeLocaleUrl(locale, "")}
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
+        class="decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors"
       >
         {t.notFound.goHome}
-      </LinkButton>
-    </div>
+      </a>
+    </p>
   </main>
 
   <Footer />

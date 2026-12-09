@@ -21,8 +21,18 @@ const backUrl = config.features.showBackButton
   id="main-content"
   class:list={["app-layout pb-4", className]}
 >
-  <h1 class="text-2xl font-semibold sm:text-3xl">{pageTitle}</h1>
-  <p class="mt-2 mb-6 italic">{pageDesc}</p>
+  <h1
+    class="font-serif text-[2.4rem] leading-[1.1] tracking-[-0.015em] sm:text-[2.8rem]"
+  >
+    {pageTitle}
+  </h1>
+  {
+    pageDesc && (
+      <p class="text-ink-soft mt-4 mb-8 font-serif text-[1.15rem] leading-relaxed">
+        {pageDesc}
+      </p>
+    )
+  }
   <slot />
 </main>
 

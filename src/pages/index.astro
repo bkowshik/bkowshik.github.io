@@ -41,12 +41,12 @@ const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
 ---
 
 <Layout>
-  <Header wide />
+  <Header />
   <main
     id="main-content"
     data-layout="index"
     data-home-path={homePath}
-    class="mx-auto w-full max-w-5xl px-4"
+    class="site-layout"
   >
     <section
       id="hero"
@@ -119,6 +119,40 @@ const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
           bug.
         </p>
       </section>
+
+      {
+        sortedPosts.length > 0 && (
+          <section id="writing" class="space-y-10">
+            {featuredPosts.length > 0 && (
+              <div id="featured">
+                <h2 class={label}>{t.home.featured}</h2>
+                <ul>
+                  {featuredPosts.map(data => (
+                    <Card variant="h3" {...data} />
+                  ))}
+                </ul>
+              </div>
+            )}
+            {recentPosts.length > 0 && (
+              <div id="recent-posts">
+                <h2 class={label}>{t.home.recentPosts}</h2>
+                <ul>
+                  {recentPosts.slice(0, postsConfig.perIndex).map(data => (
+                    <Card variant="h3" {...data} />
+                  ))}
+                </ul>
+              </div>
+            )}
+            <LinkButton
+              href={getRelativeLocaleUrl(locale, "posts")}
+              class="font-medium"
+            >
+              {t.home.allPosts}
+              <IconArrowRight class="inline-block size-5 rtl:-rotate-180" />
+            </LinkButton>
+          </section>
+        )
+      }
     </div>
 
     <section id="contact" class="pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
@@ -134,45 +168,8 @@ const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
         </span>
       </p>
     </section>
-
-    {
-      featuredPosts.length > 0 && (
-        <section id="featured" class="mx-auto max-w-2xl pt-12 pb-6">
-          <h2 class="font-serif text-[2rem]">{t.home.featured}</h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="mx-auto max-w-2xl pt-12 pb-6">
-          <h2 class="font-serif text-[2rem]">{t.home.recentPosts}</h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      sortedPosts.length > 0 && (
-        <div class="my-8 text-center">
-          <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-            {t.home.allPosts}
-            <IconArrowRight class="inline-block rtl:-rotate-180" />
-          </LinkButton>
-        </div>
-      )
-    }
   </main>
-  <Footer wide />
+  <Footer />
 </Layout>
 
 <style>

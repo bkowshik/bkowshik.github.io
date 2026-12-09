@@ -20,12 +20,19 @@
   }
 }
 
+/* The reading column: 42rem of text plus the side padding, the same width as
+   the landing page's sections. */
 @utility max-w-app {
-  @apply max-w-3xl;
+  @apply max-w-[44rem];
 }
 
 @utility app-layout {
   @apply max-w-app mx-auto w-full px-4;
+}
+
+/* The site frame: header, footer and the landing page's hero. */
+@utility site-layout {
+  @apply mx-auto w-full max-w-5xl px-4;
 }
 
 @utility active-nav {

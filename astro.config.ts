@@ -49,11 +49,11 @@ export default defineConfig({
   },
   fonts: [
     {
-      name: "Instrument Serif",
-      cssVariable: "--font-instrument-serif",
+      name: "Source Serif 4",
+      cssVariable: "--font-source-serif",
       provider: fontProviders.google(),
       fallbacks: ["Georgia", "serif"],
-      weights: [400],
+      weights: [400, 600],
       styles: ["normal", "italic"],
     },
     {

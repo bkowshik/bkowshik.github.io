@@ -5,15 +5,25 @@ import { useTranslations } from "@/i18n";
 
 type Props = {
   noMarginTop?: boolean;
+  wide?: boolean;
 } & HTMLAttributes<"footer">;
 
-const { noMarginTop = false, class: className, ...attrs } = Astro.props;
+const {
+  noMarginTop = false,
+  wide = false,
+  class: className,
+  ...attrs
+} = Astro.props;
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
 <footer
-  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
+  class:list={[
+    wide ? "mx-auto w-full max-w-5xl px-4" : "app-layout",
+    { "mt-auto": !noMarginTop },
+    className,
+  ]}
   {...attrs}
 >
   <div

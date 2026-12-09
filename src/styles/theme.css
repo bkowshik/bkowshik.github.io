@@ -2,35 +2,57 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink-soft: var(--ink-soft);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-surface: var(--surface);
   --color-border: var(--border);
+  --color-wc-violet: var(--wc-violet);
+  --color-wc-blue: var(--wc-blue);
+  --color-wc-sand: var(--wc-sand);
+  --color-wc-amber: var(--wc-amber);
   --font-app: var(--font-instrument-sans);
-  --font-display: var(--font-instrument-serif);
+  --font-sans: var(--font-instrument-sans);
+  --font-serif: var(--font-source-serif);
+  --font-display: var(--font-source-serif);
   --font-mono: var(--font-google-sans-code);
 }
 
-/* Light theme values: warm paper, ink, and a teal signal colour */
+/* Light theme values: warm paper, ink, pencil lines and watercolour */
 :root,
 [data-theme="light"] {
-  --background: #f9f8f4;
-  --foreground: #1b1b1d;
-  --accent: #0f766e;
+  --background: #faf9f5;
+  --foreground: #141413;
+  --ink-soft: #30302e;
+  --accent: #5b4fc9;
   --accent-foreground: #ffffff;
-  --muted: #efede6;
-  --muted-foreground: #64646a;
-  --border: #e2dfd6;
+  --muted: #efede5;
+  --muted-foreground: #6b6a63;
+  --surface: #f4f2ea;
+  --border: #e5e2d7;
+  --grid-line: rgba(20, 20, 19, 0.09);
+  --wc-violet: #9f90f0;
+  --wc-blue: #7fb1ef;
+  --wc-sand: #d8d3c1;
+  --wc-amber: #f2c063;
 }
 
-/* Dark theme values: near-black, soft white, and the same teal, lit up */
+/* Dark theme values: the same paper by lamplight */
 [data-theme="dark"] {
-  --background: #0c0f13;
-  --foreground: #e7e6e2;
-  --accent: #5eead4;
-  --accent-foreground: #062925;
-  --muted: #161b22;
-  --muted-foreground: #9aa2ac;
-  --border: #232a33;
+  --background: #1b1a18;
+  --foreground: #eeede7;
+  --ink-soft: #cfcdc4;
+  --accent: #b4a9ff;
+  --accent-foreground: #17142e;
+  --muted: #2a2926;
+  --muted-foreground: #a3a197;
+  --surface: #22211f;
+  --border: #353430;
+  --grid-line: rgba(238, 237, 231, 0.07);
+  --wc-violet: #9a8cf0;
+  --wc-blue: #78a9e6;
+  --wc-sand: #5d5a50;
+  --wc-amber: #e0ae55;
 }

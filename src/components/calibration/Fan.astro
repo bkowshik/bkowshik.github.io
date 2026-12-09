@@ -14,7 +14,7 @@ const castList = [
 const lastIndex = cast.A.own.length - 1;
 ---
 
-<Figure>
+<Figure wide reveal class={bookend ? undefined : "calib-hero"}>
   <slot name="headline" slot="headline" />
   <svg
     viewBox={`0 0 ${W} ${H}`}
@@ -26,17 +26,29 @@ const lastIndex = cast.A.own.length - 1;
     {
       bookend && (
         <rect
+          class="wash"
           x={x(0)}
           y={M.top}
           width={x(10) - x(0)}
           height={H - M.bottom - M.top}
           fill="var(--foreground)"
-          opacity="0.08"
+          opacity="0.14"
         />
       )
     }
     <Axes />
-    {people.map(p => <path class="person" d={curve(p.own, true)} />)}
+    <g class="pencil">
+      {
+        people.map((p, i) => (
+          <path
+            class="person draw"
+            pathLength="1"
+            style={`--i: ${i}`}
+            d={curve(p.own, true)}
+          />
+        ))
+      }
+    </g>
     {
       bookend && (
         <>
@@ -56,19 +68,28 @@ const lastIndex = cast.A.own.length - 1;
         </>
       )
     }
+    <g class="pencil">
+      {
+        castList.map(([c, , p], j) => (
+          <path
+            class={`cast cast-${c} draw`}
+            pathLength="1"
+            style={`--i: ${90 + j * 10}`}
+            d={curve(p.own, true)}
+          />
+        ))
+      }
+    </g>
     {
       castList.map(([c, label, p]) => (
-        <>
-          <path class={`cast cast-${c}`} d={curve(p.own, true)} />
-          <text
-            class={`cast-${c}`}
-            x={x(K_MAX) + 6}
-            y={y(p.own[lastIndex])}
-            dy="0.32em"
-          >
-            {label}
-          </text>
-        </>
+        <text
+          class={`cast-${c}`}
+          x={x(K_MAX) + 6}
+          y={y(p.own[lastIndex])}
+          dy="0.32em"
+        >
+          {label}
+        </text>
       ))
     }
   </svg>

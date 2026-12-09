@@ -4,6 +4,10 @@ description: "People differ, and so do sessions, so a decoder needs labelled tri
 pubDatetime: 2026-12-09T10:00:00+05:30
 ---
 
+import Defs from "@/components/calibration/Defs.astro";
+import Kicker from "@/components/calibration/Kicker.astro";
+import Key from "@/components/calibration/Key.astro";
+import Cover from "@/components/calibration/Cover.astro";
 import Fan from "@/components/calibration/Fan.astro";
 import SessionSim from "@/components/calibration/SessionSim.astro";
 import StrangerStrip from "@/components/calibration/StrangerStrip.astro";
@@ -15,18 +19,30 @@ import CostBars from "@/components/calibration/CostBars.astro";
 import Ph from "@/components/calibration/Ph.astro";
 import { stats, cast, K, pct, round, mins } from "@/components/calibration/data";
 
+<Defs />
+
 <div class="calib-draft">
   <strong>Draft.</strong> The figures use simulated placeholder data, not real recordings. Numbers with a dotted underline come from that simulation and will change once the real curves are computed. Published numbers, with their citations, are real.
 </div>
 
+<p class="calib-dek">A decoder can't read a new person's brain until it has seen them imagine each movement, again and again. Why it needs those labelled trials, and what they cost, told in figures you can play with.</p>
+
+<div class="calib-jump">
+  <a href="#sit-through-a-calibration-session">Sit through a session ↓</a>
+  <a href="#your-guess">Make a guess ↓</a>
+  <a href="#curve">Jump to the chart ↓</a>
+</div>
+
 <Fan>
   <span slot="headline">Each line is one person's decoder, getting better as it sees more of their trials</span>
-  <span slot="caption">How often a left- versus right-hand decoder is right, for each of 87 people, against how many of that person's labelled trials of each hand it was trained on. Three people, A, B and C, come back throughout the post.</span>
+  <span slot="caption">How often a left- versus right-hand decoder is right, for each of 87 people, against how many of that person's labelled trials of each hand it was trained on. Three people, <Key c="a">A</Key>, <Key c="b">B</Key> and <Key c="c">C</Key>, come back throughout the post.</span>
 </Fan>
 
 Imagine wearing an EEG cap and moving a cursor just by imagining moving your left or right hand. Before that can work, the computer has to learn what *your* left and right look like. So first you sit through calibration: a screen tells you which hand to imagine, again and again, while the system records your brain activity along with the answer. Only then does decoding start.
 
 This post is about that first step: why it exists, and what it costs. You'll sit through a calibration session, see what happens when a decoder trained on other people meets someone new, make a guess, and then see how accuracy grows with each person's own trials, how it holds up overnight, and what it adds up to in minutes.
+
+<Kicker>1 · Everyone calibrates</Kicker>
 
 ## Even brain implants calibrate
 
@@ -35,6 +51,8 @@ Calibration isn't a quirk of cheap headsets. In 2024, a man with ALS using an im
 EEG listens to the same brain from outside the skull, so its signals are weaker and blurrier. Public motor-imagery datasets typically record 50 to 120 labelled trials of each class per session: roughly 15 to 40 minutes of cues.
 
 Throughout this post the task is the simplest one in the field: imagine moving your left hand or your right hand. A decoder gets one trial, a few seconds of EEG, and says which.
+
+<Kicker>2 · The session</Kicker>
 
 ## Sit through a calibration session
 
@@ -49,9 +67,11 @@ That is 36 minutes of cues, and the visit is longer than the session: fitting th
 
 What the cap records in those four seconds, and why a computer can tell left from right at all, is the next post in this series.
 
+<Kicker>3 · Strangers</Kicker>
+
 ## A decoder trained on strangers falls short
 
-The obvious shortcut is to train one decoder on many people and use it on anyone. Here is how that goes. For each of 87 people, the hollow dot is a decoder trained on the other 86; the filled dot is the same kind of decoder trained on 60 of that person's own trials of each hand. Both are scored on the same later trials from that person.
+The obvious shortcut is to train one decoder on many people and use it on anyone. Here is how that goes. For each of 87 people, the <Key c="strangers">hollow dot</Key> is a decoder trained on the other 86; the filled dot is the same kind of decoder trained on 60 of that person's own trials of each hand. Both are scored on the same later trials from that person.
 
 <StrangerStrip>
   <span slot="headline">Their own trials beat a decoder built from 86 strangers for <Ph>{stats.ownBeatsStrangers}</Ph> of 87 people</span>
@@ -64,38 +84,47 @@ The spread is old news. In BCI Competition IV 2a, the winning method's kappa (0 
 
 Brains are folded differently, and skull and scalp blur the signal differently on its way to the electrodes, so the same imagined movement can land on the scalp as a different pattern in each person. Pooling isn't hopeless: decoders trained on many people sometimes come close to small personal calibration sets ([Fazli et al., 2009](https://doi.org/10.1016/j.neunet.2009.06.003)), and later posts look at how far that goes.
 
-## Guess how many trials it takes
+<Cover kicker="4 · Your guess" id="your-guess">
+  <span slot="title">How many trials would a decoder need from you?</span>
 
-Before the main chart, a guess. Predicting first and then checking is one of the few things shown to make people remember a chart better ([Kim, Reinecke & Hullman, 2017](https://mucollective.northwestern.edu/files/2017-ExplainingTheGap-CHI.pdf)).
+  Before the main chart, make a guess. Predicting first and then checking is one of the few things shown to make people remember a chart better ([Kim, Reinecke & Hullman, 2017](https://mucollective.northwestern.edu/files/2017-ExplainingTheGap-CHI.pdf)).
+
+  <div slot="actions" class="calib-jump">
+    <a href="#guess">Make your guess</a>
+    <a href="#curve">Skip to the chart</a>
+  </div>
+</Cover>
 
 <GuessSlider>
   <span slot="headline">Your guess</span>
   <span slot="caption">Each square is one labelled trial. A trial of each hand takes about 15 seconds of cues at the timing above.</span>
 </GuessSlider>
 
-## Accuracy against calibration trials
+<Kicker>5 · The curve</Kicker>
 
-<KeyChart mode="stepper">
+## Accuracy grows with each person's own trials
+
+<KeyChart mode="stepper" id="curve">
   <span slot="headline">Accuracy climbs fast over the first trials, then slowly, and differently for everyone</span>
   <span slot="caption">Each line is one person, tested on their last 20 trials of each hand.</span>
 
-  <Step n={1}>
-  The chart. Across: how many labelled trials of each hand the decoder was trained on, always the person's first ones, in the order they were recorded. Up: how often it is right on that person's later trials, which it never saw. A coin flip scores 50%. Why later trials and not a shuffled sample gets its own post.
+  <Step n={1} title="Reading the chart">
+  Across: how many labelled trials of each hand the decoder was trained on, always the person's first ones, in the order they were recorded. Up: how often it is right on that person's later trials, which it never saw. A coin flip scores 50%. Why later trials and not a shuffled sample gets its own post.
   </Step>
 
-  <Step n={2}>
-  Start with none of your own trials. A decoder trained on the 86 others scores <Ph>{pct(stats.strangersMedian)}</Ph> for the median person: the dashed line. Each hollow dot on the left edge is one person.
+  <Step n={2} title="Strangers first">
+  Start with none of your own trials. A decoder trained on the 86 others scores <Ph>{pct(stats.strangersMedian)}</Ph> for the median person: the <Key c="strangers">dashed line</Key>. Each hollow dot on the left edge is one person.
   </Step>
 
-  <Step n={3}>
-  Now one person, B, from the middle of the pack. B's decoder reaches <Ph>{pct(cast.B.own[K.indexOf(5)])}</Ph> with 5 trials of each hand, <Ph>{pct(cast.B.own[K.indexOf(20)])}</Ph> with 20 and <Ph>{pct(cast.B.own[K.length - 1])}</Ph> with 60.
+  <Step n={3} title="One person">
+  Now one person, <Key c="b">B</Key>, from the middle of the pack. B's decoder reaches <Ph>{pct(cast.B.own[K.indexOf(5)])}</Ph> with 5 trials of each hand, <Ph>{pct(cast.B.own[K.indexOf(20)])}</Ph> with 20 and <Ph>{pct(cast.B.own[K.length - 1])}</Ph> with 60.
   </Step>
 
-  <Step n={4}>
-  Everyone. Each grey line is one person, the dark line is the median and the band holds the middle half. The median crosses 70% at about <Ph>{round(stats.cross70)}</Ph> trials of each hand, and <Ph>{stats.neverBar}</Ph> of 87 people are still below it at 60. If you made a guess, it is the green line.
+  <Step n={4} title="Everyone">
+  Each grey line is one person, the <Key c="ink">dark line</Key> is the median and the band holds the middle half. The median crosses 70% at about <Ph>{round(stats.cross70)}</Ph> trials of each hand, and <Ph>{stats.neverBar}</Ph> of 87 people are still below it at 60. If you made a guess, it is the <Key c="guess">violet line</Key>.
   </Step>
 
-  <Step n={5}>
+  <Step n={5} title="In minutes">
   The same chart in minutes, along the top. For the median person, their own trials overtake the strangers' decoder after about <Ph>{round(stats.crossStrangers)}</Ph> trials of each hand, <Ph>{mins(stats.crossStrangers ?? 0)}</Ph> minutes of cues. Before that point, other people's data are the better bet; after it, their own trials are.
   </Step>
 </KeyChart>
@@ -106,6 +135,8 @@ Now move through it yourself: pick a number of trials, or follow one person.
   <span slot="headline">At 20 trials of each hand, about five minutes of cues, the middle half of people span <Ph>{pct(stats.q25[K.indexOf(20)])}</Ph> to <Ph>{pct(stats.q75[K.indexOf(20)])}</Ph></span>
   <span slot="caption">The same data as above. The band runs from the 25th to the 75th percentile of people at each number of trials.</span>
 </KeyChart>
+
+<Kicker>6 · The next day</Kicker>
 
 ## Tomorrow, the curve starts over
 
@@ -118,23 +149,31 @@ Even one person isn't the same from one day to the next. Plausible reasons are e
 
 The published evidence points the same way. In a 25-person study recorded over five sessions, a decoder scored 68.8% within the session it was trained in but 53.7% on later sessions, not significantly better than chance, and recovered to 78.9% only after adapting with each new session's data ([Ma et al., 2022](https://doi.org/10.1038/s41597-022-01647-1)). Not every user starts from zero: experienced users have reused decoders built from their earlier sessions, adjusted with ten new trials of each class, at little cost in accuracy ([Krauledat et al., 2008](https://doi.org/10.1371/journal.pone.0002967)).
 
+<Kicker>7 · The cost</Kicker>
+
 ## Minutes patients don't have
 
 For a healthy volunteer in a lab, half an hour of cues is a nuisance. For the people BCIs are meant to help, it is a real cost. Asked how much setup time they would accept, people with spinal cord injury put the median at 10 to 20 minutes ([Huggins et al., 2015](https://doi.org/10.1016/j.apmr.2014.05.028)): shorter than the cues of a single session above.
 
 <CostBars>
   <span slot="headline">One calibration session outlasts the setup time patients say they would accept</span>
-  <span slot="caption">Session minutes assume a 1.5 s break between trials. The middle bar comes from the simulated curves above; your guess appears once you lock one in.</span>
+  <span slot="caption">Session minutes assume a 1.5 s break between trials. The lighter bar comes from the simulated curves above; your guess appears once you lock one in.</span>
 </CostBars>
 
-## The question this series answers
+<Cover kicker="The question">
+  <span slot="title">Can a decoder need fewer labelled trials from each new person?</span>
+
+  Every figure above points at the same corner: too few of a new person's own trials, and other people's data that don't quite fit. That corner is where the rest of this series works.
+</Cover>
 
 <Fan bookend>
   <span slot="headline">Everything this series builds lives in this corner</span>
-  <span slot="caption">The opening chart again, with the first ten trials of each hand shaded and the strangers' decoder dashed.</span>
+  <span slot="caption">The opening chart again, with the first ten trials of each hand shaded and the <Key c="strangers">strangers' decoder</Key> dashed.</span>
 </Fan>
 
-In this corner, a new person's own trials are too few, and other people's data don't quite fit. So the question for the rest of this series is: **can a decoder need fewer labelled trials from each new person?** Researchers have chipped at it for years; in one study, borrowing from other people's data let a decoder reach with 10 trials what the standard approach needed 30 for ([Lotte & Guan, 2010](https://doi.org/10.1109/ICASSP.2010.5495183)). The next posts build up the pieces from scratch, starting with what imagining a movement actually looks like in EEG.
+Researchers have chipped at this for years; in one study, borrowing from other people's data let a decoder reach with 10 trials what the standard approach needed 30 for ([Lotte & Guan, 2010](https://doi.org/10.1109/ICASSP.2010.5495183)). The next posts build up the pieces from scratch, starting with what imagining a movement actually looks like in EEG.
+
+<Kicker>Notes</Kicker>
 
 ## What this post leaves out
 
@@ -142,4 +181,4 @@ In this corner, a new person's own trials are too few, and other people's data d
 - **One decoder.** A standard one: each trial's covariance between channels, mapped to a flat "tangent space", then logistic regression, with shrinkage so that it works from a single trial of each hand. Posts 3 to 5 explain it. The decoder trained on strangers gets no adaptation to the new person; methods that adapt come later in the series.
 - **Calibration and testing.** Each person's decoder is calibrated on their first trials of each hand, in recording order, and tested on their last 20 trials of each hand, the same at every point. With 40 test trials, one person needs about {pct(stats.chance)} to be clearly above chance (one-sided, 5%), so single curves are noisy; the median and the band are steadier.
 - **Healthy volunteers, cued trials.** These are offline trials recorded with cues; using a BCI online is different again ([Shenoy et al., 2006](https://doi.org/10.1088/1741-2560/3/1/R02)). And the 70% bar is a convention, not a law.
-- **Version.** Draft 0.1, December 2026.
+- **Version.** Draft 0.2, December 2026.

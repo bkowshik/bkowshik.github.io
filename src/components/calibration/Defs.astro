@@ -1,0 +1,49 @@
+---
+import "./calibration.css";
+---
+
+<svg width="0" height="0" aria-hidden="true" style="position: absolute">
+  <defs>
+    <filter id="calib-pencil" x="-2%" y="-5%" width="104%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="calib-wash" x="-4%" y="-8%" width="108%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="2" result="grain" />
+      <feColorMatrix
+        in="grain"
+        type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.1"
+        result="grainAlpha"
+      />
+      <feComposite in="d" in2="grainAlpha" operator="in" />
+    </filter>
+  </defs>
+</svg>
+
+<script is:inline>
+  document.documentElement.classList.add("js-reveal");
+</script>
+
+<script>
+  import { onPage } from "./client";
+
+  onPage(() => {
+    const figures = document.querySelectorAll("[data-draw]");
+    if (!figures.length) return;
+    const io = new IntersectionObserver(
+      entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("seen");
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -15% 0px" }
+    );
+    figures.forEach(f => io.observe(f));
+    return () => io.disconnect();
+  });
+</script>

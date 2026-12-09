@@ -116,6 +116,9 @@ const runs = Array.from({ length: RUNS }, () => {
   .sq.done {
     background: var(--foreground);
   }
+  .sq.now {
+    background: var(--accent);
+  }
   @media (max-width: 640px) {
     .sim-run {
       gap: 1px;
@@ -160,6 +163,7 @@ const runs = Array.from({ length: RUNS }, () => {
     let raf = 0;
     let last = 0;
     let shown = 0;
+    let now: HTMLElement | null = null;
     let skipping: { from: number; t0: number } | null = null;
 
     function render() {
@@ -167,6 +171,12 @@ const runs = Array.from({ length: RUNS }, () => {
       for (let i = Math.min(shown, done); i < Math.max(shown, done); i++)
         squares[i].classList.toggle("done", i < done);
       shown = done;
+      const current = squares[done] ?? null;
+      if (current !== now) {
+        now?.classList.remove("now");
+        current?.classList.add("now");
+        now = current;
+      }
       if (done >= squares.length) {
         cross.textContent = "";
         arrow.textContent = "";

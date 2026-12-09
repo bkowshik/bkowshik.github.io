@@ -36,6 +36,15 @@ const panels = days.map((d, i) => {
     {
       panels.map(({ d, col, row, left, top, x, y, path }) => (
         <g>
+          <rect
+            x={left - 4}
+            y={top - 4}
+            width={pw + 8}
+            height={ph + 8}
+            rx="4"
+            fill="var(--surface)"
+            stroke="var(--border)"
+          />
           <g class="grid">
             {[0.5, 0.75, 1].map(v => (
               <line x1={left} x2={left + pw} y1={y(v)} y2={y(v)} />

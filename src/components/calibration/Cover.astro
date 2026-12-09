@@ -1,0 +1,54 @@
+---
+import "./calibration.css";
+
+type Props = { kicker?: string; id?: string };
+const { kicker, id } = Astro.props;
+
+let seed = 11;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const colors = ["--c-a", "--c-b", "--c-c", "--c-strangers", "--wc-violet"];
+const tiles = Array.from({ length: 18 }, (_, i) => {
+  const left = i % 2 === 0;
+  const s = 14 + rand() * 22;
+  return {
+    x: left ? 20 + rand() * 210 : 770 + rand() * 210,
+    y: 20 + rand() * 300,
+    s,
+    r: (rand() - 0.5) * 16,
+    c: colors[Math.floor(rand() * colors.length)],
+  };
+});
+---
+
+<section class="calib-cover calib-wide calib-scope not-prose" id={id}>
+  <svg
+    class="calib-cover-art"
+    viewBox="0 0 1000 360"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    {
+      tiles.map(t => (
+        <rect
+          class="wash"
+          x={t.x}
+          y={t.y}
+          width={t.s}
+          height={t.s}
+          fill={`var(${t.c})`}
+          opacity="0.5"
+          transform={`rotate(${t.r.toFixed(1)} ${t.x + t.s / 2} ${t.y + t.s / 2})`}
+        />
+      ))
+    }
+  </svg>
+  {kicker && <p class="calib-kicker">{kicker}</p>}
+  <p class="calib-cover-title" role="heading" aria-level="2">
+    <slot name="title" />
+  </p>
+  <div class="calib-cover-body"><slot /></div>
+  <slot name="actions" />
+</section>

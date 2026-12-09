@@ -1,8 +1,12 @@
 ---
 import Figure from "./Figure.astro";
-import { K_MAX, cues } from "./data";
+import { K_MAX, RUN_TRIALS, SECONDS_PER_TRIAL, cues } from "./data";
 
-const hands = ["Left hand", "Right hand"];
+// The timeline's x is seconds of cues: one stripe per cue, its darker part the 3–8 s spent imagining.
+const total = 2 * K_MAX * SECONDS_PER_TRIAL;
+const runs = Math.round((2 * K_MAX) / RUN_TRIALS);
+const at = (s: number) => `--at: ${s / total}`;
+const ticks = Array.from({ length: Math.floor(total / 300) + 1 }, (_, i) => i * 5);
 ---
 
 <Figure wide id="guess">
@@ -12,6 +16,11 @@ const hands = ["Left hand", "Right hand"];
       How many labelled trials of each hand before the typical person's decoder
       is right 70% of the time?
     </label>
+    <div class="guess-stats" aria-live="polite">
+      <p><b data-k>1</b><span data-k-unit>trial of each hand</span></p>
+      <p><b data-n>2</b><span>cues, left and right mixed</span></p>
+      <p class="guess-time"><b data-t>{cues(1)}</b><span>of cues at this study's pace</span></p>
+    </div>
     <div class="guess-track">
       <input
         id="guess-k"
@@ -22,28 +31,49 @@ const hands = ["Left hand", "Right hand"];
         value="1"
         aria-valuetext={`1 trial of each hand, about ${cues(1)} of cues`}
       />
-      {
-        hands.map(h => (
-          <div class="guess-hand" aria-hidden="true">
-            <span class="guess-hand-label">{h}</span>
-            <div class="guess-squares">
-              {Array.from({ length: K_MAX }, () => (
-                <span class="gsq" />
-              ))}
-            </div>
-          </div>
-        ))
-      }
-      <div class="guess-scale" aria-hidden="true">
-        {[1, 10, 20, 30, 40, 50, 60].map(k => (
-          <span style={`--at: ${(k - 0.5) / K_MAX}`}>{k}</span>
-        ))}
+      <div class="gt" aria-hidden="true">
+        <div class="gt-runs">
+          {
+            Array.from({ length: runs }, (_, r) => (
+              <span style={at(r * RUN_TRIALS * SECONDS_PER_TRIAL)}>
+                Run {r + 1}
+                <i> · {RUN_TRIALS} cues</i>
+              </span>
+            ))
+          }
+        </div>
+        <div class="gt-bar">
+          <svg viewBox={`0 0 ${total} 10`} preserveAspectRatio="none">
+            <defs>
+              <pattern
+                id="gt-cue"
+                width={SECONDS_PER_TRIAL}
+                height="10"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width={SECONDS_PER_TRIAL} height="10" class="gt-wait" />
+                <rect x="3" width="5" height="10" class="gt-imagine" />
+              </pattern>
+            </defs>
+            <rect width={total} height="10" class="gt-empty" />
+            <rect width={2 * SECONDS_PER_TRIAL} height="10" class="gt-fill" data-fill />
+          </svg>
+          {
+            Array.from({ length: runs - 1 }, (_, r) => (
+              <span class="gt-sep" style={at((r + 1) * RUN_TRIALS * SECONDS_PER_TRIAL)} />
+            ))
+          }
+        </div>
+        <div class="gt-axis">
+          {ticks.map(m => <span style={at(m * 60)}>{m} min</span>)}
+        </div>
+        <div class="gt-typical" data-typical hidden>
+          <span data-typical-label></span>
+        </div>
       </div>
     </div>
     <div class="guess-foot">
-      <p class="guess-readout" data-readout>
-        1 trial of each hand · {cues(1)} of cues
-      </p>
+      <p class="guess-status" data-status></p>
       <div class="guess-buttons">
         <button class="primary" type="button" data-lock>Lock in my guess</button>
         <button type="button" data-skip>Skip the guess</button>
@@ -70,55 +100,122 @@ const hands = ["Left hand", "Right hand"];
     line-height: 1.3;
     color: var(--foreground);
   }
+  .guess-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+    align-items: baseline;
+  }
+  .guess-stats p {
+    display: flex;
+    gap: 0.45rem;
+    align-items: baseline;
+  }
+  .guess-stats b {
+    font-family: var(--sans);
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--foreground);
+  }
+  .guess-stats .guess-time b {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    color: var(--c-guess);
+  }
+  .guess-stats span {
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+  }
   .guess-track {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    --label: 6.5rem;
+    gap: 0.75rem;
   }
   .guess-track input {
-    width: calc(100% - var(--label));
-    margin: 0 0 0.25rem var(--label);
+    width: 100%;
+    margin: 0;
   }
-  .guess-hand {
-    display: grid;
-    grid-template-columns: var(--label) minmax(0, 1fr);
-    align-items: center;
+  .guess-track input:disabled {
+    opacity: 0.45;
   }
-  .guess-hand-label {
-    font-family: var(--sans);
-    font-size: 0.85rem;
-    color: var(--muted-foreground);
-  }
-  .guess-squares {
-    display: grid;
-    grid-template-columns: repeat(60, minmax(0, 1fr));
-    gap: 3px;
-  }
-  .gsq {
-    aspect-ratio: 1;
-    border-radius: 2px;
-    background: var(--muted);
-    transition: background 120ms ease;
-  }
-  .gsq.on {
-    background: var(--c-guess);
-  }
-  .gsq.typical {
-    box-shadow: inset 0 0 0 2px var(--foreground);
-  }
-  .guess-scale {
+  .gt {
     position: relative;
-    height: 1.1rem;
-    margin-left: var(--label);
+    padding-bottom: 2.4rem;
     font-family: var(--sans);
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     color: var(--muted-foreground);
   }
-  .guess-scale span {
+  .gt-runs,
+  .gt-axis {
+    position: relative;
+    height: 1.3rem;
+  }
+  .gt-runs span {
     position: absolute;
     left: calc(var(--at) * 100%);
+    padding-left: 0.4rem;
+    white-space: nowrap;
+  }
+  .gt-runs i {
+    font-style: normal;
+  }
+  .gt-axis span {
+    position: absolute;
+    top: 0.35rem;
+    left: calc(var(--at) * 100%);
     transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .gt-axis span:first-child {
+    transform: none;
+  }
+  .gt-bar {
+    position: relative;
+    height: clamp(2.25rem, 6vw, 3.5rem);
+  }
+  .gt-bar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+  }
+  .gt-empty {
+    fill: var(--muted);
+  }
+  .gt-wait {
+    fill: color-mix(in srgb, var(--c-guess) 45%, var(--background));
+  }
+  .gt-imagine {
+    fill: var(--c-guess);
+  }
+  .gt-fill {
+    fill: url(#gt-cue);
+  }
+  .gt-sep {
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    left: calc(var(--at) * 100%);
+    width: 4px;
+    transform: translateX(-50%);
+    background: var(--background);
+  }
+  .gt-typical {
+    position: absolute;
+    top: 1.3rem;
+    bottom: 0;
+    left: calc(var(--at) * 100%);
+    border-left: 2px solid var(--foreground);
+  }
+  .gt-typical span {
+    position: absolute;
+    bottom: 0;
+    right: 0.4rem;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--foreground);
   }
   .guess-foot {
     display: flex;
@@ -127,11 +224,10 @@ const hands = ["Left hand", "Right hand"];
     align-items: center;
     justify-content: space-between;
   }
-  .guess-readout {
+  .guess-status {
     font-family: var(--sans);
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--foreground);
+    font-size: 0.95rem;
+    color: var(--muted-foreground);
   }
   .guess-buttons {
     display: flex;
@@ -145,73 +241,115 @@ const hands = ["Left hand", "Right hand"];
     border-left: 3px solid var(--c-guess);
     padding-left: 0.85rem;
   }
-  @media (max-width: 640px) {
-    .guess-track {
-      --label: 0rem;
-    }
-    .guess-hand {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.25rem;
-    }
-    .guess-squares {
-      grid-template-columns: repeat(20, minmax(0, 1fr));
-      gap: 2px;
-    }
-    .guess-scale {
+  @media (max-width: 40rem) {
+    .gt-runs i {
       display: none;
+    }
+    .gt-fill {
+      fill: var(--c-guess);
     }
   }
 </style>
 
 <script>
   import { onPage, setGuess } from "./client";
-  import { stats, mins, cues, round } from "./data";
+  import { K_MAX, SECONDS_PER_TRIAL, stats, mins, cues } from "./data";
+
+  const KEY = "calibration-guess";
+  const load = () => {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  };
+  const save = (v: string) => {
+    try {
+      localStorage.setItem(KEY, v);
+    } catch {}
+  };
 
   onPage(() => {
     const root = document.querySelector<HTMLElement>("[data-guess]");
     if (!root) return;
-    const input = root.querySelector<HTMLInputElement>("input")!;
-    const readout = root.querySelector<HTMLElement>("[data-readout]")!;
-    const reveal = root.querySelector<HTMLElement>("[data-reveal]")!;
-    const hands = Array.from(root.querySelectorAll<HTMLElement>(".guess-squares")).map(
-      h => Array.from(h.querySelectorAll<HTMLElement>(".gsq"))
-    );
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const input = q<HTMLInputElement>("input");
+    const fill = q<SVGRectElement>("[data-fill]");
+    const typical = q<HTMLElement>("[data-typical]");
+    const status = q<HTMLElement>("[data-status]");
+    const reveal = q<HTMLElement>("[data-reveal]");
+    const lock = q<HTMLButtonElement>("[data-lock]");
+    const skip = q<HTMLButtonElement>("[data-skip]");
+    const total = 2 * K_MAX * SECONDS_PER_TRIAL;
+    let locked: number | null = null;
+
+    const trials = (k: number) => (k === 1 ? "1 trial" : `${k} trials`);
 
     function update() {
       const k = Number(input.value);
-      const trials = k === 1 ? "1 trial" : `${k} trials`;
-      readout.textContent = `${trials} of each hand · ${cues(k)} of cues`;
-      input.setAttribute(
-        "aria-valuetext",
-        `${trials} of each hand, about ${cues(k)} of cues`
-      );
-      for (const squares of hands)
-        squares.forEach((s, i) => s.classList.toggle("on", i < k));
+      q("[data-k]").textContent = String(k);
+      q("[data-k-unit]").textContent = `${k === 1 ? "trial" : "trials"} of each hand`;
+      q("[data-n]").textContent = String(2 * k);
+      q("[data-t]").textContent = cues(k);
+      fill.setAttribute("width", String(2 * k * SECONDS_PER_TRIAL));
+      input.setAttribute("aria-valuetext", `${trials(k)} of each hand, about ${cues(k)} of cues`);
     }
 
     function show(k: number | null) {
-      const lead = k === null ? "" : `You guessed ${k}. `;
+      const lead = k === null ? "" : `You guessed ${trials(k)} of each hand, ${cues(k)} of cues. `;
+      const n = stats.cross70 === null ? null : Math.round(stats.cross70);
       const answer =
-        stats.cross70 === null
-          ? `On these data the typical person's decoder never gets there within 60 trials of each hand, and ${stats.neverBar} of ${stats.n} people are still below 70% at 60.`
-          : `On these data the typical person's decoder first gets there at about ${round(stats.cross70)} trials of each hand, ${mins(stats.cross70)} minutes of cues, the squares outlined above, and then hovers around it. ${stats.neverBar} of ${stats.n} people are still below 70% at 60.`;
+        n === null
+          ? `On these data the typical person's decoder never gets there within ${K_MAX} trials of each hand, and ${stats.neverBar} of ${stats.n} people are still below 70% at ${K_MAX}.`
+          : `On these data the typical person's decoder first reaches 70% at about ${n} trials of each hand, ${mins(n)} minutes of cues, and then hovers around it. ${stats.neverBar} of ${stats.n} people are still below 70% at ${K_MAX}, the end of this timeline.`;
       reveal.textContent = `${lead}${answer} The chart below shows where.`;
       reveal.hidden = false;
-      if (stats.cross70 !== null) {
-        const n = Math.round(stats.cross70);
-        for (const squares of hands)
-          squares.forEach((s, i) => s.classList.toggle("typical", i < n));
+      skip.hidden = true;
+      if (n !== null) {
+        typical.style.setProperty("--at", String((2 * n * SECONDS_PER_TRIAL) / total));
+        q("[data-typical-label]").textContent = `typical person reaches 70% · ${mins(n)} min`;
+        typical.hidden = false;
       }
-      setGuess(k);
     }
 
+    function setLocked(k: number | null) {
+      locked = k;
+      input.disabled = k !== null;
+      lock.textContent = k === null ? "Lock in my guess" : "Change my guess";
+      status.textContent =
+        k === null ? "" : "Locked in and saved in this browser. The charts below mark it.";
+    }
+
+    lock.addEventListener("click", () => {
+      if (locked !== null) {
+        setLocked(null);
+        input.focus();
+        return;
+      }
+      const k = Number(input.value);
+      setLocked(k);
+      save(String(k));
+      show(k);
+      setGuess(k);
+    });
+
+    skip.addEventListener("click", () => {
+      save("skip");
+      show(null);
+      setGuess(null);
+    });
+
     input.addEventListener("input", update);
-    root
-      .querySelector("[data-lock]")!
-      .addEventListener("click", () => show(Number(input.value)));
-    root
-      .querySelector("[data-skip]")!
-      .addEventListener("click", () => show(null));
+
+    const saved = load();
+    const k = Number(saved);
+    if (saved === "skip") show(null);
+    else if (saved && k >= 1 && k <= K_MAX) {
+      input.value = String(k);
+      setLocked(k);
+      show(k);
+      setGuess(k);
+    }
     update();
   });
 </script>

@@ -43,7 +43,6 @@ const H = M.top + rows.length * row + 30;
     aria-label={`Time bars on one scale: ${Math.round(rows[0].value)} minutes of calibration cues, ${mins(typical)} minutes of cues for the typical person to reach 70%, and a 126-minute study visit, against a shaded band at 10 to 20 minutes, the setup time people with spinal cord injury said they would accept.`}
   >
     <rect
-      class="wash"
       x={x(10)}
       y={M.top - 8}
       width={x(20) - x(10)}
@@ -63,12 +62,13 @@ const H = M.top + rows.length * row + 30;
               {r.label}
             </text>
             <rect
-              class="wash grow"
+              class="grow"
               style={`--i: ${i}`}
               x={x(0)}
               y={top + 18}
               width={r.guess ? 0 : Math.max(2, x(r.value) - x(0))}
               height="18"
+              rx="2"
               fill={r.guess ? "var(--c-guess)" : "var(--foreground)"}
               opacity="0.85"
             />

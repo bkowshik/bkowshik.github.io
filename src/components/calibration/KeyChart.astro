@@ -126,8 +126,9 @@ const readout = (i: number) =>
               />
               <text
                 class="strangers"
-                x={x(stats.crossStrangers) + 8}
+                x={x(stats.crossStrangers) - 8}
                 y={H - M.bottom - 12}
+                text-anchor="end"
               >
                 {`own trials catch up at ~${round(stats.crossStrangers)} (${mins(stats.crossStrangers)} min)`}
               </text>

@@ -94,7 +94,6 @@ const ticks = Array.from({ length: Math.floor(total / 300) + 1 }, (_, i) => i * 
     margin: 0;
   }
   .guess-q {
-    max-width: 40rem;
     font-family: var(--font-source-serif), Georgia, serif;
     font-size: clamp(1.2rem, 2.4vw, 1.5rem);
     line-height: 1.3;
@@ -132,13 +131,6 @@ const ticks = Array.from({ length: Math.floor(total / 300) + 1 }, (_, i) => i * 
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-  }
-  .guess-track input {
-    width: 100%;
-    margin: 0;
-  }
-  .guess-track input:disabled {
-    opacity: 0.45;
   }
   .gt {
     position: relative;
@@ -252,7 +244,7 @@ const ticks = Array.from({ length: Math.floor(total / 300) + 1 }, (_, i) => i * 
 </style>
 
 <script>
-  import { onPage, setGuess } from "./client";
+  import { onPage, setGuess, fillRange } from "./client";
   import { K_MAX, SECONDS_PER_TRIAL, stats, mins, cues } from "./data";
 
   const KEY = "calibration-guess";
@@ -292,6 +284,7 @@ const ticks = Array.from({ length: Math.floor(total / 300) + 1 }, (_, i) => i * 
       q("[data-n]").textContent = String(2 * k);
       q("[data-t]").textContent = cues(k);
       fill.setAttribute("width", String(2 * k * SECONDS_PER_TRIAL));
+      fillRange(input);
       input.setAttribute("aria-valuetext", `${trials(k)} of each hand, about ${cues(k)} of cues`);
     }
 

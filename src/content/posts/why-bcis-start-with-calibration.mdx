@@ -1,7 +1,8 @@
 ---
 title: "Why every brain-computer interface starts with calibration"
 description: "People differ, and so do sessions, so a decoder needs labelled trials from each new person. An interactive look, on real recordings from 87 people, at why, and at what those trials cost."
-pubDatetime: 2026-12-09T10:00:00+05:30
+pubDatetime: 2026-12-10T00:00:00+05:30
+draft: true
 ---
 
 import Defs from "@/components/calibration/Defs.astro";
@@ -38,8 +39,6 @@ One cue and the few seconds of EEG recorded after it make a **trial**. A trial i
   <span slot="headline">One labelled trial every {Math.round(SECONDS_PER_TRIAL)} seconds, 80 times</span>
   <span slot="caption">The screen of Dreyer et al. (2023)'s two calibration runs, at the pace measured in its recordings: a green cross, a beep at 2 s, a red arrow at 3 s for 1.25 s, then from 4.25 s to 8 s a blue bar on the arrow's side, updated 16 times a second, then a black screen for a few seconds. The decoder isn't trained yet in these runs, so the study showed a bar of random length, a sham, as this one does. Every finished trial fills one square.</span>
 </SessionSim>
-
-What the cap records in those seconds, and why a computer can tell left from right at all, is the next post in this series. This one asks how many trials a decoder needs.
 
 <Cover kicker="The question" id="your-guess">
   <span slot="title">How many trials would a decoder need from you?</span>
@@ -92,7 +91,7 @@ The obvious shortcut is to train one decoder on many people and use it on anyone
   <span slot="caption">Each column is one person, sorted by how well a decoder trained on their own first 60 trials of each hand does. The <Key c="strangers">hollow dot</Key> is the decoder trained on the other 86 people; both are scored on the same last 20 trials of each hand. Hover over a column for its numbers.</span>
 </StrangerStrip>
 
-Two things show. First, for the typical person, 86 strangers and a few minutes of unlabelled EEG do as well as {mins(60)} minutes of labelled calibration: the strangers' decoder scores better for {stats.strangersBetter} people, worse for {stats.ownBeatsStrangers} and the same for the other {stats.n - stats.strangersBetter - stats.ownBeatsStrangers}. That is a real shortcut, and the rest of this series builds on it.
+Two things show. First, for the typical person, 86 strangers and a few minutes of unlabelled EEG do as well as {mins(60)} minutes of labelled calibration: the strangers' decoder scores better for {stats.strangersBetter} people, worse for {stats.ownBeatsStrangers} and the same for the other {stats.n - stats.strangersBetter - stats.ownBeatsStrangers}. That is a real shortcut.
 
 Second, the two scores rise and fall together (a correlation of {stats.ownStrangersCorrelation.toFixed(1)}): whoever their decoder learns from, some people pass 90% and others stay near a coin flip. For {stats.bothBelowChance} of 87 people, neither decoder is clearly better than chance. Which decoder matters less than whose brain.
 
@@ -108,7 +107,7 @@ Even one person isn't the same from one day to the next. The cap goes back on in
 
 <DaysGrid>
   <span slot="headline">For these nine people, day one's calibration still worked on day two, within {Math.round(stats.daysMaxChange * 100)} points either way</span>
-  <span slot="caption">Nine people from [BCI Competition IV 2a](https://www.bbci.de/competition/iv/), by their dataset IDs. Solid: tested on the last 20 trials of each hand from day one. Dashed: tested on all 144 left- and right-hand trials of day two. At 52 trials of each hand, day two is lower for {stats.daysNextLower} of 9.</span>
+  <span slot="caption">Nine people from [BCI Competition IV 2a](https://www.bbci.de/competition/iv/), by their dataset IDs, each calibrated on day one only. Filled dots and solid lines: tested on the last 20 trials of each hand from day one. Hollow dots and dashed lines: tested on all 144 left- and right-hand trials of day two. Left, after all 52 day-one trials of each hand, where day two is lower for {stats.daysNextLower} of 9; right, every step of the way. The dotted line is 70%.</span>
 </DaysGrid>
 
 That is one good case: nine people, one lab, one decoder. It doesn't always go that way. In a 25-person study recorded over five sessions, a decoder scored 68.8% within the session it was trained in but 53.7% on later sessions, not significantly better than chance, and recovered to 78.9% only after adapting with each new session's data ([Ma et al., 2022](https://doi.org/10.1038/s41597-022-01647-1)). Experienced users have reused decoders built from their earlier sessions, adjusted with ten new trials of each class, at little cost in accuracy ([Krauledat et al., 2008](https://doi.org/10.1371/journal.pone.0002967)).
@@ -126,13 +125,13 @@ For a healthy volunteer in a lab, a quarter of an hour of cues is a nuisance. Fo
   <span slot="caption">Minutes of cues at {Math.round(SECONDS_PER_TRIAL)} seconds a trial, the pace of Dreyer et al. (2023). Your guess appears once you lock one in.</span>
 </CostBars>
 
-<Cover kicker="What's next">
+<Cover>
   <span slot="title">Can a decoder need fewer trials from each person?</span>
 
-  The strangers' decoder already needs none of a new person's labelled trials and matches a full calibration for the typical person. But it still needs minutes of their EEG, it fails the people their own trials fail, and right {pct(stats.strangersMedian)} of the time is far from a cursor anyone would want to steer. That gap is where the rest of this series works.
+  The strangers' decoder already needs none of a new person's labelled trials and matches a full calibration for the typical person. But it still needs minutes of their EEG, it fails the people their own trials fail, and right {pct(stats.strangersMedian)} of the time is far from a cursor anyone would want to steer.
 </Cover>
 
-Researchers have chipped at this for years; in one study, borrowing from other people's data let a decoder reach with 10 trials what the standard approach needed 30 for ([Lotte & Guan, 2010](https://doi.org/10.1109/ICASSP.2010.5495183)). The next posts build up the pieces from scratch, starting with what imagining a movement actually looks like in EEG.
+Researchers have chipped at this for years; in one study, borrowing from other people's data let a decoder reach with 10 trials what the standard approach needed 30 for ([Lotte & Guan, 2010](https://doi.org/10.1109/ICASSP.2010.5495183)).
 
 <Kicker>Notes</Kicker>
 

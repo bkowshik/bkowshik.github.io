@@ -37,7 +37,7 @@ const castOf = new Map([
       <div class="heads-legend">
         <p><span class="swatch swatch-left"></span>quieter while imagining the <strong>left</strong> hand</p>
         <p><span class="swatch swatch-right"></span>quieter while imagining the <strong>right</strong> hand</p>
-        <p class="heads-hint">Hover over or tap a head to see how that person's decoder learns.</p>
+        <p class="heads-hint">Hover or tap a head for its learning curve.</p>
       </div>
       <div class="heads-detail" data-detail hidden>
         <p class="heads-who" data-who></p>
@@ -68,7 +68,7 @@ const castOf = new Map([
   }
   @media (min-width: 60rem) {
     .heads {
-      grid-template-columns: minmax(0, 1fr) 15rem;
+      grid-template-columns: minmax(0, 1fr) 19rem;
       align-items: start;
     }
   }
@@ -145,6 +145,9 @@ const castOf = new Map([
   }
   .heads-panel p {
     margin: 0 0 0.5rem;
+  }
+  .heads-legend p:not(.heads-hint) {
+    white-space: nowrap;
   }
   .swatch {
     display: inline-block;

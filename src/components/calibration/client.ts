@@ -16,6 +16,22 @@ export function onGuess(f: Listener) {
   return () => listeners.delete(f);
 }
 
+const RANGE = ":is(.calib, .calib-scope) input[type=range]";
+
+/** Sets a slider's filled share, --p, which WebKit can't style from CSS alone. */
+export function fillRange(input: HTMLInputElement) {
+  const min = Number(input.min || 0);
+  const max = Number(input.max || 100);
+  input.style.setProperty("--p", String((Number(input.value) - min) / (max - min)));
+}
+
+document.addEventListener("input", e => {
+  if (e.target instanceof HTMLInputElement && e.target.matches(RANGE)) fillRange(e.target);
+});
+document.addEventListener("astro:page-load", () =>
+  document.querySelectorAll<HTMLInputElement>(RANGE).forEach(fillRange)
+);
+
 export function onPage(init: () => (() => void) | void) {
   document.addEventListener("astro:page-load", () => {
     const cleanup = init();

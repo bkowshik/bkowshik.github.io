@@ -117,10 +117,8 @@ const ogImage = ogImageUrl
   <main
     id="main-content"
     class:list={["post-layout", { "mt-8": !config.features.showBackButton }]}
-    {...(draft ? {} : { "data-pagefind-body": true })}
+    {...(draft ? { "data-pagefind-ignore": "all" } : { "data-pagefind-body": true })}
   >
-    <!-- An empty search body keeps a draft out of the index without letting every other page in. -->
-    {draft && <div data-pagefind-body hidden />}
     <h1
       style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
       class="inline-block font-serif text-[2.4rem] leading-[1.1] tracking-[-0.015em] sm:text-[2.8rem]"

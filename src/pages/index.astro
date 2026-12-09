@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
-import IconArrowUpRight from "@/assets/icons/IconArrowUpRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -13,7 +12,7 @@ import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-const { posts: postsConfig, site } = config;
+const { posts: postsConfig } = config;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -24,10 +23,7 @@ const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
 
-const social = (name: string) =>
-  config.socials.find(socialLink => socialLink.name === name)?.url;
-const mailUrl = social("mail");
-const githubUrl = social("github");
+const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
 // Each library name links to my merged pull requests there.
 const mergedPrs = (repo: string) =>
   `https://github.com/${repo}/pulls?q=is%3Apr+author%3Abkowshik+is%3Amerged`;
@@ -37,14 +33,11 @@ const rehab =
 
 const link =
   "decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors";
-const body = "text-ink-soft font-serif text-[1.15rem] leading-relaxed";
-const row =
-  "border-border grid gap-2 border-t py-8 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-10 sm:py-10";
-const rowHeading = "text-foreground pt-1 font-sans text-sm font-semibold";
-const pill =
-  "border-border bg-surface text-ink-soft hover:border-foreground/30 hover:text-foreground inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-sans text-[13px] transition-colors";
-const primary =
-  "bg-foreground text-background inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-sans text-[13px] transition-opacity hover:opacity-85";
+// Each section reads label, then claim, then the story behind it.
+const label = "text-muted-foreground font-serif text-[1.3rem] leading-snug";
+const claim =
+  "text-foreground mt-1 font-serif text-[1.75rem] leading-[1.25] tracking-[-0.01em] sm:text-[2rem]";
+const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
 ---
 
 <Layout>
@@ -57,87 +50,94 @@ const primary =
   >
     <section
       id="hero"
-      class="grid items-center gap-10 pt-10 pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-16 md:pt-20 md:pb-24"
+      class="grid items-center gap-10 pt-10 pb-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-16 md:pt-20 md:pb-28"
     >
       <div>
         <h1
-          class="rise font-serif text-[3rem] leading-[1.02] tracking-[-0.02em] sm:text-[4.25rem]"
-        >
-          {site.author}
-        </h1>
-        <p
-          class="rise text-muted-foreground mt-4 font-serif text-[1.45rem] italic"
-          style="--delay: 80ms"
+          class="rise font-serif text-[2.8rem] leading-[1.05] tracking-[-0.02em] sm:text-[3.9rem]"
         >
           Everything, one thought away.
+        </h1>
+        <p
+          class="rise text-ink-soft mt-7 max-w-xl font-serif text-[1.2rem] leading-relaxed"
+          style="--delay: 120ms"
+        >
+          Imagine moving your hand, and your brain quietly rehearses the
+          movement. That rehearsal leaves a faint trace in the EEG, buried under
+          noise. I work on brain-computer interfaces: software that finds the
+          trace and turns the thought into action.
         </p>
-        <p class:list={["rise mt-7 max-w-xl", body]} style="--delay: 160ms">
-          I work on brain-computer interfaces. Most days that means decoding
-          EEG: reading a few seconds of electrical activity from the scalp and
-          working out what the person meant to do, such as which hand they
-          imagined moving.
-        </p>
-        <div class="rise mt-8 flex flex-wrap gap-2.5" style="--delay: 240ms">
-          <a class={primary} href={mailUrl}>Write to me</a>
-          <a class={pill} href={githubUrl}>
-            GitHub <IconArrowUpRight class="size-3.5" />
-          </a>
-        </div>
       </div>
 
-      <HeroSketch class="h-[240px] sm:h-[320px] md:h-[440px]" />
+      <HeroSketch class="h-[300px] sm:h-[360px] md:h-[460px]" />
     </section>
 
-    <section id="research" class={row}>
-      <h2 class={rowHeading}>Research</h2>
-      <p class:list={["max-w-2xl", body]}>
-        A decoder usually needs a long calibration session with each new person.
-        My research asks how well one can do from a handful of labelled trials
-        instead.
-      </p>
-    </section>
+    <div class="mx-auto max-w-2xl space-y-20 pb-8 sm:space-y-24">
+      <section id="research">
+        <p class={label}>Research: fewer trials</p>
+        <h2 class={claim}>
+          A decoder should understand you from a handful of tries.
+        </h2>
+        <p class={body}>
+          Most brain-computer interfaces begin with a long calibration session:
+          imagine your left hand, now your right, again and again, until the
+          decoder learns your signal. That's a lot to ask of someone who is
+          tired, unwell or just curious. My research asks how far a decoder can
+          get from only a handful of labelled trials.
+        </p>
+      </section>
 
-    <section id="competitions" class={row}>
-      <h2 class={rowHeading}>Competitions</h2>
-      <p class:list={["max-w-2xl", body]}>
-        Low Cost Motor Imagery Decoding for Rehab (Kaggle, ongoing): decoding
-        imagined movement from a low-cost EEG headset for robot-assisted stroke
-        rehabilitation. I'm taking part in the
-        <a class={link} href={`${rehab}/`}>single-subject</a>
-        and
-        <a class={link} href={`${rehab}-cross-subject/`}>cross-subject</a>
-        tracks.
-      </p>
-    </section>
+      <section id="competitions">
+        <p class={label}>Competition: stroke rehabilitation</p>
+        <h2 class={claim}>From imagined movement to real recovery.</h2>
+        <p class={body}>
+          Low Cost Motor Imagery Decoding for Rehab is an ongoing Kaggle
+          challenge: read the intention to move from an affordable EEG headset,
+          so a robot can help someone recovering from a stroke practise the
+          movement. I'm competing in both the
+          <a class={link} href={`${rehab}/`}>single-subject</a>
+          and
+          <a class={link} href={`${rehab}-cross-subject/`}>cross-subject</a>
+          tracks.
+        </p>
+      </section>
 
-    <section id="open-source" class={row}>
-      <h2 class={rowHeading}>Open source</h2>
-      <p class:list={["max-w-2xl", body]}>
-        <a class={link} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
-        <a class={link} href={mergedPrs("braindecode/braindecode")}
-          >braindecode</a
-        >
-        and Meta's
-        <a class={link} href={mergedPrs("facebookresearch/neuroai")}>NeuroAI</a>
-        are libraries the field shares. I fix what I find broken in them.
-      </p>
-    </section>
+      <section id="open-source">
+        <p class={label}>Open source: shared tools</p>
+        <h2 class={claim}>The field stands on a few shared libraries.</h2>
+        <p class={body}>
+          <a class={link} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
+          <a class={link} href={mergedPrs("braindecode/braindecode")}
+            >braindecode</a
+          >
+          and Meta's
+          <a class={link} href={mergedPrs("facebookresearch/neuroai")}
+            >NeuroAI</a
+          >
+          carry experiments for researchers around the world. When I find a crack
+          in one, I mend it, so the next researcher doesn't lose a week to the same
+          bug.
+        </p>
+      </section>
+    </div>
 
-    <section id="contact" class="border-border border-t py-20 sm:py-28">
+    <section id="contact" class="py-24 text-center sm:py-32">
       <p
-        class="font-serif text-[2.2rem] leading-[1.15] tracking-[-0.015em] sm:text-[3rem]"
+        class="mx-auto max-w-2xl font-serif text-[2.2rem] leading-[1.15] tracking-[-0.015em] sm:text-[3rem]"
       >
-        If you work on BCIs,
-        <a
-          class="decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-[0.14em] transition-colors"
-          href={mailUrl}>write to me</a
-        >.
+        Building something that listens to the brain?
+        <span class="mt-2 block whitespace-nowrap">
+          <a
+            class="decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-[0.14em] transition-colors"
+            href={mailUrl}>Write to me</a
+          >.
+        </span>
       </p>
     </section>
 
     {
       featuredPosts.length > 0 && (
-        <section id="featured" class="border-border border-t pt-12 pb-6">
+        <section id="featured" class="mx-auto max-w-2xl pt-12 pb-6">
           <h2 class="font-serif text-[2rem]">{t.home.featured}</h2>
           <ul>
             {featuredPosts.map(data => (
@@ -150,7 +150,7 @@ const primary =
 
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="border-border border-t pt-12 pb-6">
+        <section id="recent-posts" class="mx-auto max-w-2xl pt-12 pb-6">
           <h2 class="font-serif text-[2rem]">{t.home.recentPosts}</h2>
           <ul>
             {recentPosts.slice(0, postsConfig.perIndex).map(data => (

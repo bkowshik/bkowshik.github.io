@@ -3,6 +3,7 @@
 // so the picture draws the same way on every visit.
 
 export type Palette = {
+  paper: string;
   ink: string;
   inkSoft: string;
   violet: string;
@@ -13,6 +14,7 @@ export function readPalette(): Palette {
   const style = getComputedStyle(document.documentElement);
   const v = (name: string) => style.getPropertyValue(name).trim();
   return {
+    paper: v("--background"),
     ink: v("--foreground"),
     inkSoft: v("--ink-soft"),
     violet: v("--wc-violet"),

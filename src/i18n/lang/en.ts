@@ -16,8 +16,8 @@ export default {
     backToTop: "Back to top",
     goBack: "Go back",
     editPage: "Edit page",
-    previousPost: "Previous Post",
-    nextPost: "Next Post",
+    previousPost: "Previous post",
+    nextPost: "Next post",
   },
   pagination: {
     prev: "Prev",
@@ -27,8 +27,8 @@ export default {
   home: {
     socialLinks: "Social Links",
     featured: "Featured",
-    recentPosts: "Recent Posts",
-    allPosts: "All Posts",
+    recentPosts: "Recent posts",
+    allPosts: "All posts",
   },
   footer: {
     copyright: "Copyright",
@@ -36,10 +36,12 @@ export default {
   },
   pages: {
     postsTitle: "Posts",
-    postsDesc: "All the articles I've posted.",
+    postsDesc:
+      "Notes from the work: what I tried, what broke, and what it taught me.",
+    postsEmpty: "Nothing here yet. The first post is on its way.",
 
     searchTitle: "Search",
-    searchDesc: "Search any article ...",
+    searchDesc: "Find a post by any word in it.",
   },
   a11y: {
     skipToContent: "Skip to content",
@@ -52,8 +54,11 @@ export default {
     goToNextPage: "Go to next page",
   },
   notFound: {
-    title: "404 Not Found",
-    message: "Page Not Found",
-    goHome: "Go back home",
+    title: "Page not found",
+    label: "404: page not found",
+    message: "This page got lost in the noise.",
+    description:
+      "The link may be old, or the page may have moved. Everything else is still one thought away.",
+    goHome: "Back to the start",
   },
 } satisfies UIStrings;

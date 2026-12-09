@@ -49,6 +49,22 @@ export default defineConfig({
   },
   fonts: [
     {
+      name: "Source Serif 4",
+      cssVariable: "--font-source-serif",
+      provider: fontProviders.google(),
+      fallbacks: ["Georgia", "serif"],
+      weights: [400, 600],
+      styles: ["normal", "italic"],
+    },
+    {
+      name: "Instrument Sans",
+      cssVariable: "--font-instrument-sans",
+      provider: fontProviders.google(),
+      fallbacks: ["sans-serif"],
+      weights: [400, 500, 600],
+      styles: ["normal", "italic"],
+    },
+    {
       name: "Google Sans Code",
       cssVariable: "--font-google-sans-code",
       provider: fontProviders.google(),

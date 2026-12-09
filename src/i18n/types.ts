@@ -35,6 +35,7 @@ export interface UIStrings {
   pages: {
     postsTitle: string;
     postsDesc: string;
+    postsEmpty: string;
 
     searchTitle: string;
     searchDesc: string;
@@ -51,7 +52,9 @@ export interface UIStrings {
   };
   notFound: {
     title: string;
+    label: string;
     message: string;
+    description: string;
     goHome: string;
   };
 }

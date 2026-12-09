@@ -29,9 +29,19 @@ const t = useTranslations(locale);
   <Breadcrumb />
 
   <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc}>
-    <ul>
-      {page.data.map(data => <Card {...data} />)}
-    </ul>
+    {
+      page.data.length > 0 ? (
+        <ul>
+          {page.data.map(data => (
+            <Card {...data} />
+          ))}
+        </ul>
+      ) : (
+        <p class="text-ink-soft font-serif text-[1.15rem] italic">
+          {t.pages.postsEmpty}
+        </p>
+      )
+    }
   </Main>
 
   <Pagination {page} />

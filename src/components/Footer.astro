@@ -1,29 +1,71 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Socials from "./Socials.astro";
-import { useTranslations } from "@/i18n";
 
 type Props = {
   noMarginTop?: boolean;
 } & HTMLAttributes<"footer">;
 
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale);
 ---
 
 <footer
-  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
+  class:list={["site-layout", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
   <div
     class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
   >
     <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
-      <span>{t.footer.copyright} &#169; 2027</span>
-      <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
-      <span>{t.footer.allRightsReserved}</span>
-    </div>
+    <!-- The robot hides behind the brain until hovered, focused or tapped. It
+         is positioned outside the flow so the brain never moves. -->
+    <p
+      tabindex="0"
+      role="img"
+      aria-label="Brain-computer interfaces"
+      class="brain-bot relative mt-4 mb-1 text-[1.4rem] leading-none whitespace-nowrap select-none sm:my-2"
+    >
+      <span class="brain relative z-10 inline-block">🧠</span><span
+        class="bot absolute top-0 left-full z-0 inline-block">🤖</span
+      >
+    </p>
   </div>
 </footer>
+
+<style>
+  .brain-bot {
+    outline: none;
+  }
+
+  .brain-bot:focus-visible .brain {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* The robot waits behind the brain and slides out at full size. On leaving
+     it slides back. */
+  .bot {
+    margin-inline-start: 0.08em;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(calc(-100% - 0.08em));
+    transition:
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease-out;
+  }
+
+  .brain-bot:hover .bot,
+  .brain-bot:focus .bot {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bot {
+      transform: none;
+      transition: opacity 150ms linear;
+    }
+  }
+</style>

@@ -42,11 +42,16 @@ const rssHref = "/rss.xml";
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Font -->
+    <!-- Fonts: Source Serif 4 for reading, Instrument Sans for labels, Google Sans Code for code -->
     <Font
-      cssVariable="--font-google-sans-code"
+      cssVariable="--font-source-serif"
       preload={[{ subset: "latin", weight: 400, style: "normal" }]}
     />
+    <Font
+      cssVariable="--font-instrument-sans"
+      preload={[{ subset: "latin", weight: 400, style: "normal" }]}
+    />
+    <Font cssVariable="--font-google-sans-code" />
 
     <!-- Primary meta -->
     <title>{title}</title>

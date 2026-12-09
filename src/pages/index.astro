@@ -6,6 +6,7 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
+import HeroSketch from "@/components/HeroSketch.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
@@ -22,10 +23,6 @@ const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
 
-const linkClass =
-  "hover:text-accent underline decoration-dashed underline-offset-4";
-const headingClass = "text-2xl font-semibold tracking-wide";
-const listClass = "mt-4 list-disc space-y-3 ps-5";
 const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
 // Each library name links to my merged pull requests there.
 const mergedPrs = (repo: string) =>
@@ -33,6 +30,14 @@ const mergedPrs = (repo: string) =>
 // The single-subject track; the cross-subject track adds "-cross-subject".
 const rehab =
   "https://www.kaggle.com/competitions/low-cost-motor-imagery-decoding-for-rehab";
+
+const link =
+  "decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors";
+// Each section reads label, then claim, then the story behind it.
+const label = "text-muted-foreground font-serif text-[1.3rem] leading-snug";
+const claim =
+  "text-foreground mt-1 font-serif text-[1.75rem] leading-[1.25] tracking-[-0.01em] sm:text-[2rem]";
+const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
 ---
 
 <Layout>
@@ -41,134 +46,151 @@ const rehab =
     id="main-content"
     data-layout="index"
     data-home-path={homePath}
-    class="app-layout"
+    class="site-layout"
   >
-    <section id="hero" class="pt-8">
-      <blockquote
-        class="border-s-accent/80 mt-4 border-s-4 pl-4 text-lg italic opacity-80 sm:mt-8"
-      >
-        Everything, one thought away.
-      </blockquote>
+    <section
+      id="hero"
+      class="grid items-center gap-10 pt-8 pb-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-16 md:pt-10 md:pb-16"
+    >
+      <div>
+        <h1
+          class="rise font-serif text-[2.8rem] leading-[1.05] tracking-[-0.02em] sm:text-[3.9rem]"
+        >
+          Everything, one thought away.
+        </h1>
+        <p
+          class="rise text-ink-soft mt-7 max-w-xl font-serif text-[1.2rem] leading-relaxed"
+          style="--delay: 120ms"
+        >
+          Imagine moving your hand, and your brain quietly rehearses the
+          movement. That rehearsal leaves a faint trace in the EEG, buried under
+          noise. I work on brain-computer interfaces: software that finds the
+          trace and turns the thought into action.
+        </p>
+      </div>
 
-      <p class="mt-8">
-        I work on brain-computer interfaces. Most days that means decoding EEG:
-        reading a few seconds of electrical activity from the scalp and working
-        out what the person meant to do, such as which hand they imagined
-        moving.
-      </p>
+      <HeroSketch class="h-[300px] sm:h-[360px] md:h-[420px]" />
     </section>
 
-    <section id="research" class="pt-10">
-      <h2 class={headingClass}>Research</h2>
-      <p class="mt-4">
-        A decoder usually needs a long calibration session with each new person.
-        My research asks how well one can do from a handful of labelled trials
-        instead.
-      </p>
-    </section>
+    <div class="mx-auto max-w-2xl space-y-12 sm:space-y-16">
+      <section id="research">
+        <p class={label}>Research: fewer trials</p>
+        <h2 class={claim}>
+          A decoder should understand you from a handful of tries.
+        </h2>
+        <p class={body}>
+          Most brain-computer interfaces begin with a long calibration session:
+          imagine your left hand, now your right, again and again, until the
+          decoder learns your signal. That's a lot to ask of someone who is
+          tired, unwell or just curious. My research asks how far a decoder can
+          get from only a handful of labelled trials.
+        </p>
+      </section>
 
-    <section id="competitions" class="pt-10">
-      <h2 class={headingClass}>Competitions</h2>
-      <ul class={listClass}>
-        <li>
-          Low Cost Motor Imagery Decoding for Rehab (Kaggle, ongoing): decoding
-          imagined movement from a low-cost EEG headset for robot-assisted
-          stroke rehabilitation. I'm taking part in the
-          <a class={linkClass} href={`${rehab}/`}>single-subject</a>
+      <section id="competitions">
+        <p class={label}>Competition: stroke rehabilitation</p>
+        <h2 class={claim}>From imagined movement to real recovery.</h2>
+        <p class={body}>
+          Low Cost Motor Imagery Decoding for Rehab is an ongoing Kaggle
+          challenge: read the intention to move from an affordable EEG headset,
+          so a robot can help someone recovering from a stroke practise the
+          movement. I'm competing in both the
+          <a class={link} href={`${rehab}/`}>single-subject</a>
           and
-          <a class={linkClass} href={`${rehab}-cross-subject/`}>cross-subject</a
-          >
+          <a class={link} href={`${rehab}-cross-subject/`}>cross-subject</a>
           tracks.
-        </li>
-      </ul>
-    </section>
+        </p>
+      </section>
 
-    <section id="open-source" class="pt-10">
-      <h2 class={headingClass}>Open source</h2>
-      <ul class={listClass}>
-        <li>
-          <a class={linkClass} href="https://ventris-tools.github.io/ventris/"
-            >Ventris</a
-          >
-          shows an EEG recording in your browser, so you can understand a signal before
-          you write any code.
-        </li>
-        <li>
-          <a class={linkClass} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
-          <a class={linkClass} href={mergedPrs("braindecode/braindecode")}
+      <section id="open-source">
+        <p class={label}>Open source: shared tools</p>
+        <h2 class={claim}>The field stands on a few shared libraries.</h2>
+        <p class={body}>
+          <a class={link} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
+          <a class={link} href={mergedPrs("braindecode/braindecode")}
             >braindecode</a
           >
           and Meta's
-          <a class={linkClass} href={mergedPrs("facebookresearch/neuroai")}
+          <a class={link} href={mergedPrs("facebookresearch/neuroai")}
             >NeuroAI</a
           >
-          are libraries the field shares. I fix what I find broken in them.
-        </li>
-        <li>
-          <a class={linkClass} href="https://github.com/bkowshik/engram"
-            >Engram</a
-          >
-          is where I draw the papers I read, so that I understand and remember them.
-        </li>
-      </ul>
-    </section>
+          carry experiments for researchers around the world. When I find a crack
+          in one, I mend it, so the next researcher doesn't lose a week to the same
+          bug.
+        </p>
+      </section>
 
-    <section id="contact" class="border-border border-b pt-10 pb-6">
-      <p>
-        If you work on BCIs,
-        <a class={linkClass} href={mailUrl}>write to me</a>.
+      {
+        sortedPosts.length > 0 && (
+          <section id="writing" class="space-y-10">
+            {featuredPosts.length > 0 && (
+              <div id="featured">
+                <h2 class={label}>{t.home.featured}</h2>
+                <ul>
+                  {featuredPosts.map(data => (
+                    <Card variant="h3" {...data} />
+                  ))}
+                </ul>
+              </div>
+            )}
+            {recentPosts.length > 0 && (
+              <div id="recent-posts">
+                <h2 class={label}>{t.home.recentPosts}</h2>
+                <ul>
+                  {recentPosts.slice(0, postsConfig.perIndex).map(data => (
+                    <Card variant="h3" {...data} />
+                  ))}
+                </ul>
+              </div>
+            )}
+            <LinkButton
+              href={getRelativeLocaleUrl(locale, "posts")}
+              class="font-medium"
+            >
+              {t.home.allPosts}
+              <IconArrowRight class="inline-block size-5 rtl:-rotate-180" />
+            </LinkButton>
+          </section>
+        )
+      }
+    </div>
+
+    <section id="contact" class="pt-16 pb-14 text-center sm:pt-20 sm:pb-16">
+      <p
+        class="mx-auto max-w-2xl font-serif text-[2.2rem] leading-[1.15] tracking-[-0.015em] sm:text-[3rem]"
+      >
+        Building something that listens to the brain?
+        <span class="mt-2 block whitespace-nowrap">
+          <a
+            class="decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-[0.14em] transition-colors"
+            href={mailUrl}>Write to me</a
+          >.
+        </span>
       </p>
     </section>
-
-    {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-border border-b": recentPosts.length > 0 },
-          ]}
-        >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.featured}
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    {
-      sortedPosts.length > 0 && (
-        <div class="my-8 text-center">
-          <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-            {t.home.allPosts}
-            <IconArrowRight class="inline-block rtl:-rotate-180" />
-          </LinkButton>
-        </div>
-      )
-    }
   </main>
   <Footer />
 </Layout>
+
+<style>
+  .rise {
+    animation: rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation: none;
+    }
+  }
+</style>
 
 <script>
   document.addEventListener("astro:page-load", () => {

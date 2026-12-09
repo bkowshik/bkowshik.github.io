@@ -17,32 +17,44 @@ const runs = Array.from({ length: CALIBRATION_RUNS }, () => {
   return cues;
 });
 const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
+// The participant's screen, 1600 × 900, as in the Graz protocol: a green cross, a red arrow over it, a blue bar from its centre.
+const arrow = "650,424 860,424 860,372 965,450 860,528 860,476 650,476";
 ---
 
 <Figure wide>
   <slot name="headline" slot="headline" />
   <div class="sim" data-sim>
-    <div class="sim-top">
-      <div class="sim-screen" aria-hidden="true">
-        <span class="sim-cross" data-cross>+</span>
-        <span class="sim-arrow" data-arrow></span>
-        <span class="sim-bar" data-bar></span>
-      </div>
-      <div class="sim-side">
+    <svg
+      class="sim-screen"
+      viewBox="0 0 1600 900"
+      role="img"
+      aria-label="The participant's screen: a green cross, then a red arrow pointing left or right, then a blue bar on that side."
+    >
+      <rect width="1600" height="900" rx="16" fill="#000"></rect>
+      <rect data-bar x="800" y="426" width="0" height="48" fill="#2f6be4"></rect>
+      <g data-cross stroke="#35c24a" stroke-width="14">
+        <line x1="730" x2="870" y1="450" y2="450"></line>
+        <line x1="800" x2="800" y1="380" y2="520"></line>
+      </g>
+      <polygon data-arrow points={arrow} fill="#e3262f" visibility="hidden"></polygon>
+    </svg>
+    <div class="sim-row">
+      <div class="sim-text">
+        <p class="sim-phase" data-phase aria-live="polite">
+          Press start and follow the screen: when the arrow appears, imagine
+          squeezing that hand until the screen goes black.
+        </p>
         <p class="readout" data-status>
           {total} trials in {CALIBRATION_RUNS} runs · about {minutes} minutes
         </p>
-        <p class="sim-phase" data-phase>
-          Press start to sit through it. Skip ahead whenever you like.
-        </p>
-        <div class="sim-buttons">
-          <button class="primary" type="button" data-start>Start</button>
-          <button type="button" data-skip hidden>Skip ahead</button>
-        </div>
-        <p class="readout" data-summary aria-live="polite"></p>
+      </div>
+      <div class="sim-buttons">
+        <button class="primary" type="button" data-start>Start</button>
+        <button type="button" data-skip hidden>Skip ahead</button>
+        <button type="button" data-sound aria-pressed="true">Sound on</button>
       </div>
     </div>
-    <div class="sim-grid" aria-hidden="true">
+    <div class="sim-runs" aria-hidden="true">
       {
         runs.map((run, r) => (
           <div>
@@ -56,99 +68,81 @@ const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
         ))
       }
     </div>
+    <p class="readout" data-summary aria-live="polite"></p>
   </div>
   <slot name="caption" slot="caption" />
 </Figure>
 
 <style>
   .sim {
-    display: grid;
-    gap: 1.25rem;
-  }
-  @media (min-width: 60rem) {
-    .sim {
-      grid-template-columns: 20rem minmax(0, 1fr);
-      gap: 2.5rem;
-      align-items: center;
-    }
-  }
-  .sim-top {
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
-  .sim-screen {
-    position: relative;
-    width: 100%;
-    max-width: 20rem;
-    aspect-ratio: 16 / 10;
-    border-radius: 0.5rem;
-    background: #101114;
-    color: #f2f2f2;
-    display: grid;
-    place-items: center;
-    font-size: 2.75rem;
-    line-height: 1;
-  }
-  .sim-cross,
-  .sim-arrow {
-    grid-area: 1 / 1;
-  }
-  .sim-arrow {
-    font-size: 4rem;
-    color: #e5484d;
-  }
-  .sim-bar {
-    position: absolute;
-    top: calc(50% - 0.35rem);
-    height: 0.7rem;
-    width: 0;
-    border-radius: 2px;
-    background: #4f8ff7;
-  }
-  .sim-side {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .sim-side p {
+  .sim p {
     margin: 0;
   }
+  .sim-screen {
+    display: block;
+    width: min(100%, calc((100vh - 14rem) * 16 / 9));
+    height: auto;
+    margin-inline: auto;
+  }
+  .sim-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sim-text {
+    flex: 1 1 22rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
   .sim-phase {
-    font-size: 0.95rem;
-    color: var(--ink-soft);
-    min-height: 1.4em;
+    font-family: var(--font-source-serif), Georgia, serif;
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+    line-height: 1.35;
+    color: var(--foreground);
+    min-height: 2.7em;
   }
   .sim-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .sim-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+  .sim-runs {
+    display: grid;
+    gap: 0.6rem;
+  }
+  @media (min-width: 40rem) {
+    .sim-runs {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
   }
   .sim-run-label {
     display: block;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.25rem;
     font-family: var(--sans);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--muted-foreground);
   }
   .sim-squares {
     display: grid;
     grid-template-columns: repeat(20, minmax(0, 1fr));
-    gap: 4px;
+    gap: 2px;
   }
   @media (min-width: 40rem) {
     .sim-squares {
       grid-template-columns: repeat(40, minmax(0, 1fr));
-      gap: 3px;
     }
   }
   .sq {
     aspect-ratio: 1;
-    border-radius: 2px;
+    border-radius: 1px;
     background: var(--muted);
   }
   .sq.done {
@@ -161,83 +155,132 @@ const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
 
 <script>
   import { onPage } from "./client";
-  import { SECONDS_PER_TRIAL as TRIAL } from "./data";
+  import { SECONDS_PER_TRIAL } from "./data";
 
-  const IMAGINE = 5;
-  const CUES = [
-    ["←", "left"],
-    ["→", "right"],
-  ];
+  // Seconds into a trial, from Dreyer et al. (2023): beep at 2, arrow 3–4.25, feedback 4.25–8.
+  const BEEP = 2;
+  const ARROW = [3, 4.25];
+  const FEEDBACK = [4.25, 8];
+  const HZ = 16;
+  const MAX_BAR = 620;
+  const CUES = ["left", "right"];
 
   const clock = (s: number) =>
     `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
+  function mulberry32(seed: number) {
+    let a = seed;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   onPage(() => {
     const root = document.querySelector<HTMLElement>("[data-sim]");
     if (!root) return;
-    const q = <T extends HTMLElement>(sel: string) =>
-      root.querySelector<T>(sel)!;
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
     const squares = Array.from(root.querySelectorAll<HTMLElement>(".sq"));
-    const [cross, arrow, bar, status, phase, summary] = [
-      "[data-cross]",
-      "[data-arrow]",
-      "[data-bar]",
-      "[data-status]",
-      "[data-phase]",
-      "[data-summary]",
-    ].map(s => q(s));
+    const cue = squares.map(s => Number(s.dataset.c));
+    const bar = q<SVGRectElement>("[data-bar]");
+    const cross = q<SVGGElement>("[data-cross]");
+    const arrow = q<SVGPolygonElement>("[data-arrow]");
+    const phase = q<HTMLElement>("[data-phase]");
+    const status = q<HTMLElement>("[data-status]");
+    const summary = q<HTMLElement>("[data-summary]");
     const start = q<HTMLButtonElement>("[data-start]");
     const skip = q<HTMLButtonElement>("[data-skip]");
-    const total = squares.length * TRIAL;
+    const soundButton = q<HTMLButtonElement>("[data-sound]");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Each trial lasts 8 s plus a rest, together averaging the pace measured in the recordings.
+    // The bar is a sham, as in the study's calibration runs: a random length on the cued side,
+    // updated 16 times a second, and absent whenever the sham output points the other way (positive feedback only).
+    const rand = mulberry32(2023);
+    const period = cue.map(() => SECONDS_PER_TRIAL - 1 + 2 * rand());
+    const onset = period.map((_, i) => period.slice(0, i).reduce((a, b) => a + b, 0));
+    const total = onset[onset.length - 1] + period[period.length - 1];
+    const sham = cue.map(() => {
+      const mean = 0.3 + 0.5 * rand();
+      let v = mean / 3;
+      return Array.from({ length: (FEEDBACK[1] - FEEDBACK[0]) * HZ + 1 }, () => {
+        const g = Math.sqrt(-2 * Math.log(Math.max(rand(), 1e-9))) * Math.cos(2 * Math.PI * rand());
+        v = 0.85 * v + 0.15 * (mean + 0.5 * g);
+        return Math.min(1, Math.max(0, v));
+      });
+    });
+
+    let audio: AudioContext | null = null;
+    let sound = true;
     let elapsed = 0;
     let running = false;
     let raf = 0;
     let last = 0;
-    let shown = 0;
-    let now: HTMLElement | null = null;
+    let beeped = -1;
     let skipping: { from: number; t0: number } | null = null;
 
+    function beep() {
+      if (!sound || !audio) return;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.frequency.value = 1000;
+      gain.gain.setValueAtTime(0.0001, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, audio.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.15);
+      osc.connect(gain).connect(audio.destination);
+      osc.start();
+      osc.stop(audio.currentTime + 0.16);
+    }
+
+    function screen(i: number, t: number) {
+      const show = i < cue.length && !skipping;
+      cross.setAttribute("visibility", show && t < FEEDBACK[1] ? "visible" : "hidden");
+      const pointing = show && t >= ARROW[0] && t < ARROW[1];
+      arrow.setAttribute("visibility", pointing ? "visible" : "hidden");
+      if (pointing)
+        arrow.setAttribute("transform", cue[i] ? "" : "translate(1600 0) scale(-1 1)");
+      const feeding = show && t >= FEEDBACK[0] && t < FEEDBACK[1];
+      const len = feeding ? MAX_BAR * sham[i][Math.floor((t - FEEDBACK[0]) * HZ)] : 0;
+      bar.setAttribute("width", String(len));
+      bar.setAttribute("x", String(cue[i] ? 800 : 800 - len));
+    }
+
     function render() {
-      const done = Math.min(squares.length, Math.floor(elapsed / TRIAL));
-      for (let i = Math.min(shown, done); i < Math.max(shown, done); i++)
-        squares[i].classList.toggle("done", i < done);
-      shown = done;
-      const current = squares[done] ?? null;
-      if (current !== now) {
-        now?.classList.remove("now");
-        current?.classList.add("now");
-        now = current;
-      }
-      if (done >= squares.length) {
-        cross.textContent = "";
-        arrow.textContent = "";
-        bar.style.width = "0";
-        phase.textContent = "Calibration over. Now the decoder can be trained.";
-        status.textContent = `${squares.length} of ${squares.length} trials · ${clock(total)} elapsed`;
+      let i = 0;
+      while (i < cue.length && elapsed >= onset[i] + period[i]) i++;
+      squares.forEach((s, j) => {
+        s.classList.toggle("done", j < i);
+        s.classList.toggle("now", j === i);
+      });
+      if (i >= cue.length) {
+        screen(i, 0);
+        phase.textContent = "Calibration over. Now the decoder can be trained on these 80 labelled trials.";
+        status.textContent = `${cue.length} of ${cue.length} trials · ${clock(total)} elapsed`;
         return;
       }
-      const t = elapsed % TRIAL;
-      const c = Number(squares[done].dataset.c);
-      const [glyph, side] = CUES[c];
-      cross.textContent = t < 8 ? "+" : "";
-      arrow.textContent = t >= 3 && t < 4.25 ? glyph : "";
-      const grow = t >= 4.25 && t < 8 ? (t - 4.25) / 3.75 : 0;
-      bar.style.width = `${grow * 40}%`;
-      bar.style.left = c ? "50%" : `${50 - grow * 40}%`;
-      phase.textContent =
-        t < 2
-          ? "Look at the cross."
-          : t < 3
-            ? "A beep: the cue is coming."
-            : t < 4.25
-              ? `Cue: imagine squeezing your ${side} hand.`
-              : t < 8
-                ? `Keep imagining your ${side} hand.`
+      const t = elapsed - onset[i];
+      screen(i, t);
+      if (!skipping && t >= BEEP && beeped !== i) {
+        beeped = i;
+        if (t < BEEP + 0.5) beep();
+      }
+      const hand = CUES[cue[i]];
+      phase.textContent = skipping
+        ? "Skipping ahead…"
+        : t < BEEP
+          ? "Look at the green cross."
+          : t < ARROW[0]
+            ? "A beep: the arrow is coming."
+            : t < ARROW[1]
+              ? `Imagine squeezing your ${hand} hand.`
+              : t < FEEDBACK[1]
+                ? `Keep imagining your ${hand} hand. The bar is a sham, as it was in the study's calibration runs.`
                 : "Rest.";
-      status.textContent = `Trial ${done + 1} of ${squares.length} · ${clock(elapsed)} elapsed · about ${Math.ceil((total - elapsed) / 60)} min left`;
-      if (elapsed >= 2 * TRIAL) skip.hidden = false;
+      const run = i < cue.length / 2 ? 1 : 2;
+      status.textContent = `Trial ${i + 1} of ${cue.length} · run ${run} · ${clock(elapsed)} elapsed · about ${Math.ceil((total - elapsed) / 60)} min left`;
+      if (elapsed >= onset[2]) skip.hidden = false;
     }
 
     function finish() {
@@ -245,7 +288,8 @@ const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
       skipping = null;
       start.textContent = "Restart";
       skip.hidden = true;
-      summary.textContent = `That was ${squares.length} labelled trials, ${squares.length / 2} of each hand, in about ${Math.round(total / 60)} minutes, ${Math.round((squares.length * IMAGINE) / 60)} of them spent imagining.`;
+      render();
+      summary.textContent = `That was ${cue.length} labelled trials, ${cue.length / 2} of each hand, in about ${Math.round(total / 60)} minutes, ${Math.round((cue.length * (FEEDBACK[1] - ARROW[0])) / 60)} of them spent imagining.`;
     }
 
     function frame(ts: number) {
@@ -258,8 +302,8 @@ const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
       }
       last = ts;
       elapsed = Math.min(elapsed, total);
-      render();
       if (elapsed >= total) return finish();
+      render();
       raf = requestAnimationFrame(frame);
     }
 
@@ -270,10 +314,11 @@ const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
     }
 
     start.addEventListener("click", () => {
+      audio ??= new AudioContext();
       if (elapsed >= total) {
         elapsed = 0;
+        beeped = -1;
         summary.textContent = "";
-        render();
       }
       if (running) {
         running = false;
@@ -289,7 +334,6 @@ const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
     skip.addEventListener("click", () => {
       if (reduce) {
         elapsed = total;
-        render();
         return finish();
       }
       skipping = { from: elapsed, t0: performance.now() };
@@ -297,9 +341,16 @@ const minutes = Math.round((total * SECONDS_PER_TRIAL) / 60);
       if (!running) play();
     });
 
+    soundButton.addEventListener("click", () => {
+      sound = !sound;
+      soundButton.textContent = sound ? "Sound on" : "Sound off";
+      soundButton.setAttribute("aria-pressed", String(sound));
+    });
+
     return () => {
       running = false;
       cancelAnimationFrame(raf);
+      audio?.close();
     };
   });
 </script>

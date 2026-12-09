@@ -30,6 +30,11 @@
   @apply max-w-app mx-auto w-full px-4;
 }
 
+/* A post's reading column: 48rem of text plus the side padding. */
+@utility post-layout {
+  @apply mx-auto w-full max-w-[50rem] px-4;
+}
+
 /* The site frame: header, footer and the landing page's hero. */
 @utility site-layout {
   @apply mx-auto w-full max-w-5xl px-4;

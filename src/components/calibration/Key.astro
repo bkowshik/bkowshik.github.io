@@ -1,0 +1,9 @@
+---
+import "./calibration.css";
+
+type Props = { c: "strangers" | "guess" | "a" | "b" | "c" | "ink" };
+const { c } = Astro.props;
+const color = c === "ink" ? "var(--foreground)" : `var(--c-${c})`;
+---
+
+<span class="calib-key calib-scope" style={`--key: ${color}`}><slot /></span>

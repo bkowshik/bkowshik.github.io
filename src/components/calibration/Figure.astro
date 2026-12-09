@@ -1,0 +1,26 @@
+---
+import "./calibration.css";
+
+type Props = {
+  wide?: boolean;
+  paper?: boolean;
+  reveal?: boolean;
+  id?: string;
+  class?: string;
+};
+const { wide = false, paper = true, reveal = false, id, class: cls } = Astro.props;
+---
+
+<figure
+  class:list={["calib not-prose", { "calib-wide": wide }, cls]}
+  id={id}
+  data-draw={reveal ? "" : undefined}
+>
+  <p class="calib-headline"><slot name="headline" /></p>
+  <div class:list={{ "calib-paper": paper }}>
+    <slot />
+  </div>
+  <figcaption class="calib-caption">
+    <slot name="caption" />
+  </figcaption>
+</figure>

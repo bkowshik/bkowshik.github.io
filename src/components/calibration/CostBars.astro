@@ -1,0 +1,121 @@
+---
+import Figure from "./Figure.astro";
+import {
+  stats,
+  minutes,
+  mins,
+  CALIBRATION_RUNS,
+  RUN_TRIALS,
+  SECONDS_PER_TRIAL,
+  K_MAX,
+} from "./data";
+import { scale } from "./chart";
+
+const W = 640;
+const M = { top: 34, right: 70, left: 8 };
+const row = 50;
+const x = scale(0, 130, M.left, W - M.right);
+const typical = stats.cross70 ?? K_MAX;
+const calibration = CALIBRATION_RUNS * RUN_TRIALS;
+const rows = [
+  {
+    label: `The study's two calibration runs, ${calibration} cues`,
+    value: (calibration * SECONDS_PER_TRIAL) / 60,
+  },
+  {
+    label:
+      stats.cross70 === null
+        ? `Cues for ${K_MAX} trials of each hand, still short of 70% for the typical person`
+        : "Cues until the typical person here reaches 70%",
+    value: minutes(typical),
+  },
+  { label: "Your guess (lock one in above)", value: 0, guess: true },
+  { label: "One whole visit in a 52-person study (Cho et al., 2017)", value: 126 },
+];
+const H = M.top + rows.length * row + 30;
+---
+
+<Figure reveal>
+  <slot name="headline" slot="headline" />
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-label={`Time bars on one scale: ${Math.round(rows[0].value)} minutes of calibration cues, ${mins(typical)} minutes of cues for the typical person to reach 70%, and a 126-minute study visit, against a shaded band at 10 to 20 minutes, the setup time people with spinal cord injury said they would accept.`}
+  >
+    <rect
+      x={x(10)}
+      y={M.top - 8}
+      width={x(20) - x(10)}
+      height={rows.length * row + 8}
+      fill="var(--foreground)"
+      opacity="0.12"
+    />
+    <text x={x(10)} y={M.top - 16} class="label-strong">
+      10–20 min: setup people with spinal cord injury would accept
+    </text>
+    {
+      rows.map((r, i) => {
+        const top = M.top + i * row;
+        return (
+          <g class={r.guess ? "cost-guess" : undefined}>
+            <text x={M.left} y={top + 12}>
+              {r.label}
+            </text>
+            <rect
+              class="grow"
+              style={`--i: ${i}`}
+              x={x(0)}
+              y={top + 18}
+              width={r.guess ? 0 : Math.max(2, x(r.value) - x(0))}
+              height="18"
+              rx="2"
+              fill={r.guess ? "var(--c-guess)" : "var(--foreground)"}
+              opacity="0.85"
+            />
+            <text
+              class="label-strong"
+              x={x(r.value) + 6}
+              y={top + 27}
+              dy="0.32em"
+            >
+              {r.guess ? "" : `${Math.round(r.value)} min`}
+            </text>
+          </g>
+        );
+      })
+    }
+    {
+      [0, 30, 60, 90, 120].map(m => (
+        <text x={x(m)} y={H - 6} text-anchor={m === 0 ? "start" : "middle"}>
+          {m} min
+        </text>
+      ))
+    }
+  </svg>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<script>
+  import { onPage, onGuess } from "./client";
+  import { minutes, mins } from "./data";
+  import { scale } from "./chart";
+
+  const x = scale(0, 130, 8, 640 - 70);
+
+  onPage(() => {
+    const g = document.querySelector<SVGGElement>(".cost-guess");
+    if (!g) return;
+    const [label, value] = g.querySelectorAll("text");
+    return onGuess(k => {
+      if (k === null) return;
+      const m = minutes(k);
+      label.textContent = `Your guess: ${k} trials of each hand`;
+      g.querySelector("rect")!.setAttribute(
+        "width",
+        String(Math.max(2, x(m) - x(0)))
+      );
+      value.setAttribute("x", String(x(m) + 6));
+      value.textContent = `${mins(k)} min`;
+    });
+  });
+</script>

@@ -17,8 +17,15 @@ import config from "@/config";
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
   const sortedPosts = getSortedPosts(posts);
+  // A draft is built so its link can be shared, but no list, feed, search or other post points to it.
+  const drafts = posts
+    .filter(post => post.data.draft)
+    .map(post => ({
+      params: { slug: getPostSlug(post.id, post.filePath) },
+      props: { post, prevPost: null, nextPost: null },
+    }));
 
-  return sortedPosts.map((post, index) => ({
+  const listed = sortedPosts.map((post, index) => ({
     params: { slug: getPostSlug(post.id, post.filePath) },
     props: {
       post,
@@ -40,6 +47,8 @@ export async function getStaticPaths() {
           : null,
     },
   }));
+
+  return [...listed, ...drafts];
 }
 
 type AdjacentPost = {
@@ -66,6 +75,7 @@ const {
   modDatetime,
   timezone,
   hideEditPost,
+  draft,
 } = post.data;
 
 const { Content } = await render(post);
@@ -98,6 +108,7 @@ const ogImage = ogImageUrl
   canonicalURL={canonicalURL}
   pubDatetime={pubDatetime}
   modDatetime={modDatetime}
+  draft={draft}
 >
   <Header />
 
@@ -105,8 +116,8 @@ const ogImage = ogImageUrl
 
   <main
     id="main-content"
-    class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
-    data-pagefind-body
+    class:list={["post-layout", { "mt-8": !config.features.showBackButton }]}
+    {...(draft ? { "data-pagefind-ignore": "all" } : { "data-pagefind-body": true })}
   >
     <h1
       style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
@@ -133,7 +144,7 @@ const ogImage = ogImageUrl
       id="article"
       class:list={[
         "mt-8 w-full",
-        "app-prose max-w-app",
+        "app-prose max-w-none",
         "prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)",
       ]}
     >

@@ -36,8 +36,7 @@ const {
       class="brain-bot relative mt-4 mb-1 text-[1.4rem] leading-none whitespace-nowrap select-none sm:my-2"
     >
       <span class="brain relative z-10 inline-block">🧠</span><span
-        class="bot absolute top-0 left-full z-0 inline-block"
-        ><span class="bot-face inline-block">🤖</span></span
+        class="bot absolute top-0 left-full z-0 inline-block">🤖</span
       >
     </p>
   </div>
@@ -54,8 +53,8 @@ const {
     border-radius: 4px;
   }
 
-  /* The robot waits behind the brain, slides out at full size, then gives a
-     little wiggle as it comes to life. On leaving it slides back. */
+  /* The robot waits behind the brain and slides out at full size. On leaving
+     it slides back. */
   .bot {
     margin-inline-start: 0.08em;
     opacity: 0;
@@ -66,10 +65,6 @@ const {
       opacity 200ms ease-out;
   }
 
-  .bot-face {
-    transform-origin: 50% 85%;
-  }
-
   .brain-bot:hover .bot,
   .brain-bot:focus .bot {
     opacity: 1;
@@ -77,32 +72,10 @@ const {
     transform: none;
   }
 
-  .brain-bot:hover .bot-face,
-  .brain-bot:focus .bot-face {
-    animation: wake 560ms ease-in-out 300ms;
-  }
-
-  @keyframes wake {
-    25% {
-      transform: rotate(-14deg);
-    }
-    55% {
-      transform: rotate(9deg);
-    }
-    80% {
-      transform: rotate(-4deg);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .bot {
       transform: none;
       transition: opacity 150ms linear;
-    }
-
-    .brain-bot:hover .bot-face,
-    .brain-bot:focus .bot-face {
-      animation: none;
     }
   }
 </style>

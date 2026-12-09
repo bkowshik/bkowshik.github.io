@@ -1,0 +1,255 @@
+---
+import Figure from "./Figure.astro";
+import { SESSION_TRIALS } from "./data";
+
+const RUNS = 6;
+const perRun = SESSION_TRIALS / RUNS;
+let seed = 7;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const runs = Array.from({ length: RUNS }, () => {
+  const cues = Array.from({ length: perRun }, (_, i) => i % 4);
+  for (let i = cues.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [cues[i], cues[j]] = [cues[j], cues[i]];
+  }
+  return cues;
+});
+---
+
+<Figure simulated={false}>
+  <slot name="headline" slot="headline" />
+  <div class="sim panel" data-sim>
+    <div class="sim-top">
+      <div class="sim-screen" aria-hidden="true">
+        <span class="sim-cross" data-cross>+</span>
+        <span class="sim-arrow" data-arrow></span>
+      </div>
+      <div class="sim-side">
+        <p class="readout" data-status>
+          {SESSION_TRIALS} trials in {RUNS} runs · about 36 minutes
+        </p>
+        <p class="sim-phase" data-phase>
+          Press start to sit through it. Skip ahead whenever you like.
+        </p>
+        <div class="sim-buttons">
+          <button class="primary" type="button" data-start>Start</button>
+          <button type="button" data-skip hidden>Skip ahead</button>
+        </div>
+        <p class="readout" data-summary aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="sim-grid" aria-hidden="true">
+      {
+        runs.map(run => (
+          <div class="sim-run">
+            {run.map(c => (
+              <span class="sq" data-c={c} />
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<style>
+  .sim-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .sim-screen {
+    position: relative;
+    flex: 0 0 auto;
+    width: 9rem;
+    height: 6.5rem;
+    border-radius: 0.375rem;
+    background: #101114;
+    color: #f2f2f2;
+    display: grid;
+    place-items: center;
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+  .sim-cross,
+  .sim-arrow {
+    grid-area: 1 / 1;
+  }
+  .sim-arrow {
+    font-size: 3.25rem;
+  }
+  .sim-side {
+    flex: 1 1 14rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .sim-side p {
+    margin: 0;
+  }
+  .sim-phase {
+    font-size: 0.9rem;
+    color: var(--muted-foreground);
+    min-height: 1.4em;
+  }
+  .sim-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .sim-run {
+    display: grid;
+    grid-template-columns: repeat(48, minmax(0, 1fr));
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+  .sq {
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: var(--muted);
+  }
+  .sq.done {
+    background: var(--foreground);
+  }
+  @media (max-width: 640px) {
+    .sim-run {
+      gap: 1px;
+    }
+  }
+</style>
+
+<script>
+  import { onPage } from "./client";
+
+  const TRIAL = 7.5;
+  const CUES = [
+    ["←", "left hand"],
+    ["→", "right hand"],
+    ["↓", "feet"],
+    ["↑", "tongue"],
+  ];
+
+  const clock = (s: number) =>
+    `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-sim]");
+    if (!root) return;
+    const q = <T extends HTMLElement>(sel: string) =>
+      root.querySelector<T>(sel)!;
+    const squares = Array.from(root.querySelectorAll<HTMLElement>(".sq"));
+    const [cross, arrow, status, phase, summary] = [
+      "[data-cross]",
+      "[data-arrow]",
+      "[data-status]",
+      "[data-phase]",
+      "[data-summary]",
+    ].map(s => q(s));
+    const start = q<HTMLButtonElement>("[data-start]");
+    const skip = q<HTMLButtonElement>("[data-skip]");
+    const total = squares.length * TRIAL;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let elapsed = 0;
+    let running = false;
+    let raf = 0;
+    let last = 0;
+    let shown = 0;
+    let skipping: { from: number; t0: number } | null = null;
+
+    function render() {
+      const done = Math.min(squares.length, Math.floor(elapsed / TRIAL));
+      for (let i = Math.min(shown, done); i < Math.max(shown, done); i++)
+        squares[i].classList.toggle("done", i < done);
+      shown = done;
+      if (done >= squares.length) {
+        cross.textContent = "";
+        arrow.textContent = "";
+        phase.textContent = "Session over.";
+        status.textContent = `${squares.length} of ${squares.length} trials · ${clock(total)} elapsed`;
+        return;
+      }
+      const t = elapsed % TRIAL;
+      const [glyph, name] = CUES[Number(squares[done].dataset.c)];
+      cross.textContent = t < 6 ? "+" : "";
+      arrow.textContent = t >= 2 && t < 3.25 ? glyph : "";
+      phase.textContent =
+        t < 2
+          ? "Look at the cross."
+          : t < 3.25
+            ? `Cue: imagine moving your ${name}.`
+            : t < 6
+              ? `Keep imagining your ${name}.`
+              : "Rest.";
+      status.textContent = `Trial ${done + 1} of ${squares.length} · ${clock(elapsed)} elapsed · about ${Math.ceil((total - elapsed) / 60)} min left`;
+      if (elapsed >= 2 * TRIAL) skip.hidden = false;
+    }
+
+    function finish() {
+      running = false;
+      skipping = null;
+      start.textContent = "Restart";
+      skip.hidden = true;
+      summary.textContent = `That was ${squares.length} labelled trials and about ${Math.round(total / 60)} minutes, roughly ${Math.round((squares.length * 4) / 60)} of them spent imagining.`;
+    }
+
+    function frame(ts: number) {
+      if (!running) return;
+      if (skipping) {
+        const u = Math.min(1, (ts - skipping.t0) / 3000);
+        elapsed = skipping.from + (total - skipping.from) * (1 - (1 - u) ** 3);
+      } else {
+        elapsed += (ts - last) / 1000;
+      }
+      last = ts;
+      elapsed = Math.min(elapsed, total);
+      render();
+      if (elapsed >= total) return finish();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function play() {
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+
+    start.addEventListener("click", () => {
+      if (elapsed >= total) {
+        elapsed = 0;
+        summary.textContent = "";
+        render();
+      }
+      if (running) {
+        running = false;
+        skipping = null;
+        cancelAnimationFrame(raf);
+        start.textContent = "Resume";
+      } else {
+        start.textContent = "Pause";
+        play();
+      }
+    });
+
+    skip.addEventListener("click", () => {
+      if (reduce) {
+        elapsed = total;
+        render();
+        return finish();
+      }
+      skipping = { from: elapsed, t0: performance.now() };
+      start.textContent = "Pause";
+      if (!running) play();
+    });
+
+    return () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+  });
+</script>

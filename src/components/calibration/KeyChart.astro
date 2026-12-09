@@ -1,0 +1,387 @@
+---
+import Figure from "./Figure.astro";
+import Axes from "./Axes.astro";
+import { people, cast, stats, K, K_MAX, BAR, pct, mins, round } from "./data";
+import { x, y, curve, band, spread, W, H, M } from "./chart";
+
+type Props = { mode: "stepper" | "explorer" };
+const { mode } = Astro.props;
+const last = K.length - 1;
+const k20 = K.indexOf(20);
+
+const labels = spread(
+  [
+    { key: "a", text: "A", y: y(cast.A.own[last]), from: 4 },
+    { key: "b", text: "B", y: y(cast.B.own[last]), from: 3 },
+    { key: "c", text: "C", y: y(cast.C.own[last]), from: 4 },
+    { key: "median", text: "median", y: y(stats.median[last]), from: 4 },
+    { key: "bar", text: "70% bar", y: y(BAR), from: 4 },
+  ],
+  17
+);
+const jitter = (id: number) => 8 + ((id * 37) % 9);
+const readout = (i: number) =>
+  `At ${K[i]} trials of each hand (${mins(K[i])} min of cues): median ${pct(stats.median[i])}, middle half ${pct(stats.q25[i])}–${pct(stats.q75[i])}, ${stats.atBar[i]} of ${stats.n} at or above 70%.`;
+---
+
+<div
+  class:list={["kc-wrap", `kc-${mode}`]}
+  data-kc={mode}
+>
+  <div class="kc-sticky">
+    <Figure>
+      <slot name="headline" slot="headline" />
+      <svg
+        class="kc"
+        data-step="5"
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`Accuracy against labelled trials of each hand for ${stats.n} people. The median rises from near 50% to ${pct(stats.median[last])} at ${K_MAX} trials; a decoder trained on strangers scores ${pct(stats.strangersMedian)} for the median person.`}
+      >
+        <Axes minutesClass="fade" />
+        <g class="fade" data-from="4">
+          <path class="iqr" d={band(stats.q25, stats.q75)} />
+          {people.map(p => <path class="person" d={curve(p.own)} />)}
+          <line
+            class="bar-line"
+            x1={M.left}
+            x2={W - M.right}
+            y1={y(BAR)}
+            y2={y(BAR)}
+          />
+          <path class="cast cast-a" d={curve(cast.A.own)} />
+          <path class="cast cast-c" d={curve(cast.C.own)} />
+          <path class="median" d={curve(stats.median)} />
+        </g>
+        <g class="fade" data-from="2">
+          {
+            people.map(p => (
+              <circle
+                class="strangers-dot"
+                cx={x(0) + jitter(p.id)}
+                cy={y(p.strangers)}
+                r="2.4"
+              />
+            ))
+          }
+          <line
+            class="strangers-line"
+            x1={x(0)}
+            x2={x(K_MAX)}
+            y1={y(stats.strangersMedian)}
+            y2={y(stats.strangersMedian)}
+          />
+          <text class="strangers" x={x(K_MAX)} y={y(stats.strangersMedian) - 10} text-anchor="end">
+            trained on strangers
+          </text>
+        </g>
+        <g class="fade" data-from="3">
+          <path class="cast cast-b" d={curve(cast.B.own)} />
+        </g>
+        {
+          labels.map(l => (
+            <text
+              class:list={[
+                "fade",
+                l.key.length === 1 ? `cast-${l.key}` : "label-strong",
+              ]}
+              data-from={l.from}
+              x={x(K_MAX) + 8}
+              y={l.y}
+              dy="0.32em"
+            >
+              {l.text}
+            </text>
+          ))
+        }
+        {
+          stats.cross70 !== null && (
+            <g class="fade" data-from="4">
+              <circle
+                cx={x(stats.cross70)}
+                cy={y(BAR)}
+                r="5"
+                fill="var(--foreground)"
+              />
+              <text
+                class="label-strong"
+                x={x(stats.cross70) - 8}
+                y={y(BAR) - 12}
+                text-anchor="end"
+              >
+                median reaches 70% at ~{round(stats.cross70)}
+              </text>
+            </g>
+          )
+        }
+        {
+          stats.crossStrangers !== null && (
+            <g class="fade" data-from="5">
+              <line
+                class="bar-line"
+                x1={x(stats.crossStrangers)}
+                x2={x(stats.crossStrangers)}
+                y1={y(stats.strangersMedian)}
+                y2={H - M.bottom}
+              />
+              <circle
+                cx={x(stats.crossStrangers)}
+                cy={y(stats.strangersMedian)}
+                r="5"
+                fill="var(--c-strangers)"
+              />
+              <text
+                class="strangers"
+                x={x(stats.crossStrangers) + 8}
+                y={H - M.bottom - 12}
+              >
+                {`own trials overtake at ~${round(stats.crossStrangers)} (${mins(stats.crossStrangers)} min)`}
+              </text>
+            </g>
+          )
+        }
+        <g class="kc-guess off">
+          <line class="guess-line" y1={M.top} y2={H - M.bottom} />
+          <text class="guess" y={M.top - 4} text-anchor="middle">
+            your guess
+          </text>
+        </g>
+        {
+          mode === "explorer" && (
+            <>
+              <path class="kc-focus" d="" />
+              <g class="kc-cursor" transform={`translate(${x(20)},0)`}>
+                <line
+                  y1={M.top}
+                  y2={H - M.bottom}
+                  stroke="var(--foreground)"
+                  stroke-width="1"
+                />
+                <circle
+                  cy={y(stats.median[k20])}
+                  r="5"
+                  fill="var(--background)"
+                  stroke="var(--foreground)"
+                  stroke-width="2"
+                />
+              </g>
+            </>
+          )
+        }
+      </svg>
+      {
+        mode === "explorer" && (
+          <div class="kc-controls">
+            <label class="kc-label">
+              Trials of each hand
+              <input
+                type="range"
+                min="0"
+                max={last}
+                step="1"
+                value={k20}
+                data-kc-k
+                aria-valuetext="20 trials of each hand"
+              />
+            </label>
+            <p class="readout" data-kc-readout aria-live="polite">
+              {readout(k20)}
+            </p>
+            <label class="kc-label">
+              Highlight a person
+              <select data-kc-person>
+                <option value="">Nobody</option>
+                <option value={cast.A.id}>Person A</option>
+                <option value={cast.B.id}>Person B</option>
+                <option value={cast.C.id}>Person C</option>
+                {people.map(p => (
+                  <option value={p.id}>{`Person ${p.id}`}</option>
+                ))}
+              </select>
+            </label>
+            <p class="readout" data-kc-person-readout aria-live="polite" />
+          </div>
+        )
+      }
+      <slot name="caption" slot="caption" />
+    </Figure>
+  </div>
+  {mode === "stepper" && <div class="kc-steps"><slot /></div>}
+</div>
+
+<style is:global>
+  .kc [data-from] {
+    opacity: 1;
+  }
+  .kc[data-step="1"] [data-from="2"],
+  .kc[data-step="1"] [data-from="3"],
+  .kc[data-step="1"] [data-from="4"],
+  .kc[data-step="1"] [data-from="5"],
+  .kc[data-step="2"] [data-from="3"],
+  .kc[data-step="2"] [data-from="4"],
+  .kc[data-step="2"] [data-from="5"],
+  .kc[data-step="3"] [data-from="4"],
+  .kc[data-step="3"] [data-from="5"],
+  .kc[data-step="4"] [data-from="5"] {
+    opacity: 0;
+  }
+  .kc[data-step="1"] .fade:not([data-from]),
+  .kc[data-step="2"] .fade:not([data-from]),
+  .kc[data-step="3"] .fade:not([data-from]),
+  .kc[data-step="4"] .fade:not([data-from]) {
+    opacity: 0;
+  }
+  .kc-guess.off {
+    display: none;
+  }
+  .kc-focus {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 3;
+  }
+  .kc.has-focus .cast,
+  .kc.has-focus .median {
+    opacity: 0.25;
+  }
+  .kc-steps .kc-card {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--background);
+    margin: 1rem 0;
+  }
+  .kc-steps .kc-card p {
+    margin: 0;
+  }
+  .kc-steps .kc-card p + p {
+    margin-top: 0.6rem;
+  }
+  .kc-js .kc-sticky {
+    position: sticky;
+    top: 0.25rem;
+    z-index: 2;
+    background: var(--background);
+  }
+  .kc-js .kc-sticky .calib {
+    margin: 0;
+    padding-top: 0.75rem;
+  }
+  .kc-js .kc-sticky .calib-caption {
+    display: none;
+  }
+  .kc-js .kc-step {
+    min-height: var(--kc-step-h, 24rem);
+  }
+  .kc-js .kc-step:last-child {
+    min-height: calc(var(--kc-step-h, 24rem) * 0.8);
+  }
+  .kc-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+  .kc-controls p {
+    margin: 0;
+  }
+  .kc-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--foreground);
+  }
+  .kc-label select {
+    max-width: 14rem;
+  }
+</style>
+
+<script>
+  import { onPage, onGuess } from "./client";
+  import { people, cast, stats, K, pct, mins } from "./data";
+  import { x, y, curve } from "./chart";
+
+  const names = new Map([
+    [cast.A.id, "Person A"],
+    [cast.B.id, "Person B"],
+    [cast.C.id, "Person C"],
+  ]);
+
+  onPage(() => {
+    const wraps = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-kc]")
+    );
+    if (!wraps.length) return;
+    const cleanups: (() => void)[] = [];
+
+    for (const wrap of wraps) {
+      const svg = wrap.querySelector<SVGSVGElement>("svg.kc")!;
+      const guess = svg.querySelector<SVGGElement>(".kc-guess")!;
+      cleanups.push(
+        onGuess(k => {
+          guess.classList.toggle("off", k === null);
+          if (k === null) return;
+          guess.querySelector("line")!.setAttribute("x1", String(x(k)));
+          guess.querySelector("line")!.setAttribute("x2", String(x(k)));
+          guess.querySelector("text")!.setAttribute("x", String(x(k)));
+        })
+      );
+
+      if (wrap.dataset.kc === "stepper") {
+        wrap.classList.add("kc-js");
+        svg.dataset.step = "1";
+        const size = () =>
+          wrap.style.setProperty(
+            "--kc-step-h",
+            `${Math.round(window.innerHeight * 0.75)}px`
+          );
+        size();
+        window.addEventListener("resize", size);
+        const io = new IntersectionObserver(
+          entries => {
+            for (const e of entries)
+              if (e.isIntersecting)
+                svg.dataset.step = (e.target as HTMLElement).dataset.n;
+          },
+          { rootMargin: "-70% 0px -25% 0px" }
+        );
+        wrap.querySelectorAll(".kc-step").forEach(s => io.observe(s));
+        cleanups.push(() => {
+          io.disconnect();
+          window.removeEventListener("resize", size);
+        });
+        continue;
+      }
+
+      const range = wrap.querySelector<HTMLInputElement>("[data-kc-k]")!;
+      const readout = wrap.querySelector<HTMLElement>("[data-kc-readout]")!;
+      const cursor = svg.querySelector<SVGGElement>(".kc-cursor")!;
+      const select = wrap.querySelector<HTMLSelectElement>("[data-kc-person]")!;
+      const focus = svg.querySelector<SVGPathElement>(".kc-focus")!;
+      const personOut = wrap.querySelector<HTMLElement>(
+        "[data-kc-person-readout]"
+      )!;
+
+      const update = () => {
+        const i = Number(range.value);
+        const k = K[i];
+        cursor.setAttribute("transform", `translate(${x(k)},0)`);
+        cursor
+          .querySelector("circle")!
+          .setAttribute("cy", String(y(stats.median[i])));
+        range.setAttribute("aria-valuetext", `${k} trials of each hand`);
+        readout.textContent = `At ${k} trials of each hand (${mins(k)} min of cues): median ${pct(stats.median[i])}, middle half ${pct(stats.q25[i])}–${pct(stats.q75[i])}, ${stats.atBar[i]} of ${stats.n} at or above 70%.`;
+        const p = people.find(q => String(q.id) === select.value);
+        focus.setAttribute("d", p ? curve(p.own) : "");
+        svg.classList.toggle("has-focus", Boolean(p));
+        personOut.textContent = p
+          ? `${names.get(p.id) ?? `Person ${p.id}`}: ${pct(p.own[i])} with ${k} of their own trials of each hand, against ${pct(p.strangers)} for the decoder trained on everyone else.`
+          : "";
+      };
+      range.addEventListener("input", update);
+      select.addEventListener("change", update);
+    }
+
+    return () => cleanups.forEach(f => f());
+  });
+</script>

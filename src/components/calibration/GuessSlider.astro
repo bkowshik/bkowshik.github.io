@@ -1,0 +1,121 @@
+---
+import Figure from "./Figure.astro";
+import { K_MAX } from "./data";
+---
+
+<Figure>
+  <slot name="headline" slot="headline" />
+  <div class="panel guess" data-guess>
+    <label for="guess-k" class="guess-q">
+      How many labelled trials of each hand before the typical person's decoder
+      is right 70% of the time?
+    </label>
+    <input
+      id="guess-k"
+      type="range"
+      min="1"
+      max={K_MAX}
+      step="1"
+      value="1"
+      aria-valuetext="1 trial of each hand, about 15 seconds of cues"
+    />
+    <p class="readout" data-readout>1 trial of each hand · 15 s of cues</p>
+    <div class="guess-squares" aria-hidden="true">
+      {Array.from({ length: 2 * K_MAX }, () => <span class="gsq" />)}
+    </div>
+    <div class="guess-buttons">
+      <button class="primary" type="button" data-lock>Lock in my guess</button>
+      <button type="button" data-skip>Skip the guess</button>
+    </div>
+    <p class="guess-reveal" data-reveal aria-live="polite" hidden></p>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<style>
+  .guess {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .guess-q {
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  .guess p {
+    margin: 0;
+  }
+  .guess-squares {
+    display: grid;
+    grid-template-columns: repeat(40, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .gsq {
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: var(--muted);
+  }
+  .gsq.on {
+    background: var(--c-guess);
+  }
+  .guess-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .guess-reveal {
+    color: var(--foreground);
+    border-left: 3px solid var(--c-guess);
+    padding-left: 0.75rem;
+  }
+</style>
+
+<script>
+  import { onPage, setGuess } from "./client";
+  import { stats, mins, round } from "./data";
+
+  const cost = (k: number) =>
+    15 * k < 60 ? `${15 * k} s` : `${mins(k)} min`;
+  const ph = (s: string | number) =>
+    `<span class="ph" title="Placeholder: computed from simulated data">${s}</span>`;
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-guess]");
+    if (!root) return;
+    const input = root.querySelector<HTMLInputElement>("input")!;
+    const readout = root.querySelector<HTMLElement>("[data-readout]")!;
+    const reveal = root.querySelector<HTMLElement>("[data-reveal]")!;
+    const squares = Array.from(root.querySelectorAll<HTMLElement>(".gsq"));
+
+    function update() {
+      const k = Number(input.value);
+      const trials = k === 1 ? "1 trial" : `${k} trials`;
+      readout.textContent = `${trials} of each hand · ${cost(k)} of cues`;
+      input.setAttribute(
+        "aria-valuetext",
+        `${trials} of each hand, about ${cost(k)} of cues`
+      );
+      squares.forEach((s, i) => s.classList.toggle("on", i < 2 * k));
+    }
+
+    function show(k: number | null) {
+      const lead = k === null ? "" : `You guessed ${k}. `;
+      const answer =
+        stats.cross70 === null
+          ? `On these data the typical person's decoder never reaches 70% within 60 trials of each hand.`
+          : `On these data the typical person's decoder gets there at about ${ph(round(stats.cross70))} trials of each hand, about ${ph(mins(stats.cross70))} minutes of cues, and ${ph(stats.neverBar)} of ${stats.n} people still haven't at 60.`;
+      reveal.innerHTML = `${lead}${answer} The chart below shows where.`;
+      reveal.hidden = false;
+      setGuess(k);
+    }
+
+    input.addEventListener("input", update);
+    root
+      .querySelector("[data-lock]")!
+      .addEventListener("click", () => show(Number(input.value)));
+    root
+      .querySelector("[data-skip]")!
+      .addEventListener("click", () => show(null));
+    update();
+  });
+</script>

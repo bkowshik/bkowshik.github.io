@@ -1,0 +1,8 @@
+---
+type Props = { n: number };
+const { n } = Astro.props;
+---
+
+<div class="kc-step" data-n={n}>
+  <div class="kc-card"><slot /></div>
+</div>

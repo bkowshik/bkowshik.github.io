@@ -1,0 +1,15 @@
+---
+import "./calibration.css";
+
+type Props = { simulated?: boolean; id?: string; class?: string };
+const { simulated = true, id, class: cls } = Astro.props;
+---
+
+<figure class:list={["calib not-prose", cls]} id={id}>
+  <p class="calib-headline"><slot name="headline" /></p>
+  <slot />
+  <figcaption class="calib-caption">
+    {simulated && <span class="calib-badge">Simulated placeholder</span>}
+    <slot name="caption" />
+  </figcaption>
+</figure>

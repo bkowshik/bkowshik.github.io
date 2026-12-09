@@ -1,7 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Socials from "./Socials.astro";
-import { useTranslations } from "@/i18n";
 
 type Props = {
   noMarginTop?: boolean;
@@ -14,8 +13,6 @@ const {
   class: className,
   ...attrs
 } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale);
 ---
 
 <footer
@@ -30,10 +27,12 @@ const t = useTranslations(Astro.currentLocale);
     class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
   >
     <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
-      <span>{t.footer.copyright} &#169; 2027</span>
-      <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
-      <span>{t.footer.allRightsReserved}</span>
-    </div>
+    <p
+      role="img"
+      aria-label="Brain-computer interfaces"
+      class="mt-4 mb-1 text-[1.4rem] leading-none tracking-[0.06em] whitespace-nowrap sm:my-2"
+    >
+      🧠🤖
+    </p>
   </div>
 </footer>

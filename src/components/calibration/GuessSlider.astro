@@ -2,7 +2,7 @@
 import Figure from "./Figure.astro";
 import { K_MAX, RUN_TRIALS, SECONDS_PER_TRIAL, cues } from "./data";
 
-// The timeline's x is seconds of cues: one stripe per cue, its darker part the 3–8 s spent imagining.
+// The timeline's x is seconds of cues: one stripe per cue, its stronger colour the 3–8 s spent imagining.
 const total = 2 * K_MAX * SECONDS_PER_TRIAL;
 const runs = Math.round((2 * K_MAX) / RUN_TRIALS);
 const at = (s: number) => `--at: ${s / total}`;

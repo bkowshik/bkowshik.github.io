@@ -67,33 +67,33 @@ const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
 
     <div class="mx-auto max-w-[53.5rem] space-y-10 sm:space-y-12">
       {
-        sections.map(({ entries, ...section }) => (
-          <Section {...section}>
-            <ul class="space-y-7">
-              {entries.map(entry => (
-                <Entry {...entry} />
-              ))}
-            </ul>
-          </Section>
-        ))
-      }
-
-      {
-        homePosts.length > 0 && (
-          <Section id="writing" label="Writing">
-            <ul class="-my-7">
-              {homePosts.map(data => (
-                <Card variant="h3" {...data} />
-              ))}
-            </ul>
-            <LinkButton
-              href={getRelativeLocaleUrl(locale, "posts")}
-              class="mt-9 font-medium"
-            >
-              {t.home.allPosts}
-              <IconArrowRight class="inline-block size-5 rtl:-rotate-180" />
-            </LinkButton>
-          </Section>
+        sections.map(({ entries, ...section }) =>
+          section.id === "writing" ? (
+            homePosts.length > 0 && (
+              <Section {...section}>
+                <ul class="-my-7">
+                  {homePosts.map(data => (
+                    <Card variant="h3" {...data} />
+                  ))}
+                </ul>
+                <LinkButton
+                  href={getRelativeLocaleUrl(locale, "posts")}
+                  class="mt-9 font-medium"
+                >
+                  {t.home.allPosts}
+                  <IconArrowRight class="inline-block size-5 rtl:-rotate-180" />
+                </LinkButton>
+              </Section>
+            )
+          ) : (
+            <Section {...section}>
+              <ul class="space-y-7">
+                {entries.map(entry => (
+                  <Entry {...entry} />
+                ))}
+              </ul>
+            </Section>
+          )
         )
       }
     </div>

@@ -59,6 +59,8 @@ export const sections: Section[] = [
       },
     ],
   },
+  // The landing page fills this one with the posts.
+  { id: "writing", label: "Writing", entries: [] },
   {
     id: "competitions",
     label: "Competitions",

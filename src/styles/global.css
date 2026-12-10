@@ -21,7 +21,7 @@
 }
 
 /* The reading column: 42rem of text plus the side padding, the same width as
-   the landing page's sections. */
+   the landing page's lists. */
 @utility max-w-app {
   @apply max-w-[44rem];
 }

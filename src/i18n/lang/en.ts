@@ -26,8 +26,6 @@ export default {
   },
   home: {
     socialLinks: "Social Links",
-    featured: "Featured",
-    recentPosts: "Recent posts",
     allPosts: "All posts",
   },
   footer: {

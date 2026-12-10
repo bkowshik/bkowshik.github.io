@@ -1,0 +1,33 @@
+---
+import type { Entry } from "./sections";
+
+type Props = Entry;
+
+const { title, meta, description, links = [] } = Astro.props;
+---
+
+<li>
+  <h3 class="text-foreground font-serif text-[1.45rem] leading-snug">
+    {title}
+  </h3>
+  {meta && <p class="text-muted-foreground mt-1 text-sm">{meta}</p>}
+  <p class="text-ink-soft mt-2 font-serif text-[1.08rem] leading-relaxed">
+    {description}
+  </p>
+  {
+    links.length > 0 && (
+      <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-serif text-[1.02rem]">
+        {links.map(({ label, href }) => (
+          <li>
+            <a
+              class="decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors"
+              href={href}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</li>

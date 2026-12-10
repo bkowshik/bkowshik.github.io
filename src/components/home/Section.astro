@@ -1,0 +1,32 @@
+---
+type Props = {
+  id: string;
+  label: string;
+  intro?: string;
+};
+
+const { id, label, intro } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={`${id}-label`}
+  class="grid gap-x-10 gap-y-5 border-t pt-8 md:grid-cols-[9rem_minmax(0,1fr)] md:pt-10"
+>
+  <h2
+    id={`${id}-label`}
+    class="text-muted-foreground font-serif text-[1.3rem] leading-snug md:pt-0.5"
+  >
+    {label}
+  </h2>
+  <div>
+    {
+      intro && (
+        <p class="text-ink-soft mb-7 font-serif text-[1.12rem] leading-relaxed">
+          {intro}
+        </p>
+      )
+    }
+    <slot />
+  </div>
+</section>

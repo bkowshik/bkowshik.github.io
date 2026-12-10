@@ -8,6 +8,9 @@ import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import HeroSketch from "@/components/HeroSketch.astro";
 import LinkButton from "@/components/LinkButton.astro";
+import Entry from "@/components/home/Entry.astro";
+import Section from "@/components/home/Section.astro";
+import { sections } from "@/components/home/sections";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -19,26 +22,15 @@ const t = useTranslations(locale);
 
 const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const homePosts = [
+  ...sortedPosts.filter(({ data }) => data.featured),
+  ...sortedPosts
+    .filter(({ data }) => !data.featured)
+    .slice(0, postsConfig.perIndex),
+];
 const homePath = getRelativeLocaleUrl(locale, "");
 
 const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
-// Each library name links to my merged pull requests there.
-const mergedPrs = (repo: string) =>
-  `https://github.com/${repo}/pulls?q=is%3Apr+author%3Abkowshik+is%3Amerged`;
-// The single-subject track; the cross-subject track adds "-cross-subject".
-const rehab =
-  "https://www.kaggle.com/competitions/low-cost-motor-imagery-decoding-for-rehab";
-const universalBrain = "https://github.com/facebookresearch/universal-brain";
-
-const link =
-  "decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors";
-// Each section reads label, then claim, then the story behind it.
-const label = "text-muted-foreground font-serif text-[1.3rem] leading-snug";
-const claim =
-  "text-foreground mt-1 font-serif text-[1.75rem] leading-[1.25] tracking-[-0.01em] sm:text-[2rem]";
-const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
 ---
 
 <Layout>
@@ -73,107 +65,35 @@ const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
       <HeroSketch class="h-[300px] sm:h-[360px] md:h-[420px]" />
     </section>
 
-    <div class="mx-auto max-w-2xl space-y-12 sm:space-y-16">
-      <section id="research">
-        <p class={label}>Research: fewer trials</p>
-        <h2 class={claim}>
-          A decoder should understand you from a handful of tries.
-        </h2>
-        <p class={body}>
-          Most brain-computer interfaces begin with a long calibration session:
-          imagine your left hand, now your right, again and again, until the
-          decoder learns your signal. That's a lot to ask of someone who is
-          tired, unwell or just curious. My research asks how far a decoder can
-          get from only a handful of labelled trials.
-        </p>
-      </section>
-
-      <section id="paper">
-        <p class={label}>Paper: Universal Brain Model</p>
-        <h2 class={claim}>One model for five ways of recording the brain.</h2>
-        <p class={body}>
-          EEG, MEG, intracranial EEG, fMRI and fNIRS each record the brain in
-          their own way, and each has grown its own models and benchmarks.
-          Universal Brain Model, led by Meta's Brain &amp; AI team, is a single
-          foundation model trained on more than 100,000 hours of recordings from
-          all five. I'm one of its 32 authors. Read the
-          <a
-            class={link}
-            href={`${universalBrain}/blob/main/paper/universal_brain_model.pdf`}
-            >paper</a
-          >, run the
-          <a class={link} href={universalBrain}>code</a>
-          or try the
-          <a class={link} href="https://aidemos.atmeta.com/universal-brain/"
-            >demo</a
-          >.
-        </p>
-      </section>
-
-      <section id="competitions">
-        <p class={label}>Competition: stroke rehabilitation</p>
-        <h2 class={claim}>From imagined movement to real recovery.</h2>
-        <p class={body}>
-          Low Cost Motor Imagery Decoding for Rehab is an ongoing Kaggle
-          challenge: read the intention to move from an affordable EEG headset,
-          so a robot can help someone recovering from a stroke practise the
-          movement. I'm competing in both the
-          <a class={link} href={`${rehab}/`}>single-subject</a>
-          and
-          <a class={link} href={`${rehab}-cross-subject/`}>cross-subject</a>
-          tracks.
-        </p>
-      </section>
-
-      <section id="open-source">
-        <p class={label}>Open source: shared tools</p>
-        <h2 class={claim}>The field stands on a few shared libraries.</h2>
-        <p class={body}>
-          <a class={link} href={mergedPrs("NeuroTechX/moabb")}>MOABB</a>,
-          <a class={link} href={mergedPrs("braindecode/braindecode")}
-            >braindecode</a
-          >
-          and Meta's
-          <a class={link} href={mergedPrs("facebookresearch/neuroai")}
-            >NeuroAI</a
-          >
-          carry experiments for researchers around the world. When I find a crack
-          in one, I mend it, so the next researcher doesn't lose a week to the same
-          bug.
-        </p>
-      </section>
+    <div class="mx-auto max-w-[53.5rem] space-y-10 sm:space-y-12">
+      {
+        sections.map(({ entries, ...section }) => (
+          <Section {...section}>
+            <ul class="space-y-7">
+              {entries.map(entry => (
+                <Entry {...entry} />
+              ))}
+            </ul>
+          </Section>
+        ))
+      }
 
       {
-        sortedPosts.length > 0 && (
-          <section id="writing" class="space-y-10">
-            {featuredPosts.length > 0 && (
-              <div id="featured">
-                <h2 class={label}>{t.home.featured}</h2>
-                <ul>
-                  {featuredPosts.map(data => (
-                    <Card variant="h3" {...data} />
-                  ))}
-                </ul>
-              </div>
-            )}
-            {recentPosts.length > 0 && (
-              <div id="recent-posts">
-                <h2 class={label}>{t.home.recentPosts}</h2>
-                <ul>
-                  {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-                    <Card variant="h3" {...data} />
-                  ))}
-                </ul>
-              </div>
-            )}
+        homePosts.length > 0 && (
+          <Section id="writing" label="Writing">
+            <ul class="-my-7">
+              {homePosts.map(data => (
+                <Card variant="h3" {...data} />
+              ))}
+            </ul>
             <LinkButton
               href={getRelativeLocaleUrl(locale, "posts")}
-              class="font-medium"
+              class="mt-9 font-medium"
             >
               {t.home.allPosts}
               <IconArrowRight class="inline-block size-5 rtl:-rotate-180" />
             </LinkButton>
-          </section>
+          </Section>
         )
       }
     </div>

@@ -30,6 +30,7 @@ const mergedPrs = (repo: string) =>
 // The single-subject track; the cross-subject track adds "-cross-subject".
 const rehab =
   "https://www.kaggle.com/competitions/low-cost-motor-imagery-decoding-for-rehab";
+const universalBrain = "https://github.com/facebookresearch/universal-brain";
 
 const link =
   "decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors";
@@ -84,6 +85,28 @@ const body = "text-ink-soft mt-5 font-serif text-[1.12rem] leading-relaxed";
           decoder learns your signal. That's a lot to ask of someone who is
           tired, unwell or just curious. My research asks how far a decoder can
           get from only a handful of labelled trials.
+        </p>
+      </section>
+
+      <section id="paper">
+        <p class={label}>Paper: Universal Brain Model</p>
+        <h2 class={claim}>One model for five ways of recording the brain.</h2>
+        <p class={body}>
+          EEG, MEG, intracranial EEG, fMRI and fNIRS each record the brain in
+          their own way, and each has grown its own models and benchmarks.
+          Universal Brain Model, led by Meta's Brain &amp; AI team, is a single
+          foundation model trained on more than 100,000 hours of recordings from
+          all five. I'm one of its 32 authors. Read the
+          <a
+            class={link}
+            href={`${universalBrain}/blob/main/paper/universal_brain_model.pdf`}
+            >paper</a
+          >, run the
+          <a class={link} href={universalBrain}>code</a>
+          or try the
+          <a class={link} href="https://aidemos.atmeta.com/universal-brain/"
+            >demo</a
+          >.
         </p>
       </section>
 

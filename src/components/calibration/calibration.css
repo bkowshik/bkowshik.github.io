@@ -12,6 +12,8 @@
   --c-a: #2f6fb0;
   --c-b: #2f855a;
   --c-c: #b8457a;
+  --heads-left: #7b6cf0;
+  --heads-right: #e3912c;
   --fs: 13px;
 }
 
@@ -21,6 +23,8 @@
   --c-a: #7fb0ea;
   --c-b: #6cc79a;
   --c-c: #ec8fb8;
+  --heads-left: #a99cff;
+  --heads-right: #f0a84a;
 }
 
 @media (max-width: 640px) {
@@ -90,7 +94,11 @@
   color: var(--ink-soft);
 }
 
-.calib-hero + p::first-letter {
+/* The drop cap goes on the first paragraph of text: after the dek, or straight
+   after the hero, whose own script tag can sit in between. */
+.calib-dek + p::first-letter,
+.calib-hero + p:not(.calib-dek)::first-letter,
+.calib-hero + script + p:not(.calib-dek)::first-letter {
   float: left;
   margin: 0.08em 0.1em 0 0;
   font-family: var(--font-source-serif), Georgia, serif;
@@ -123,6 +131,11 @@
   font-size: 0.85rem;
   line-height: 1.5;
   color: var(--muted-foreground);
+}
+
+/* A figure without a headline: its claim leads the caption instead. */
+.calib-headline:empty {
+  display: none;
 }
 
 
@@ -216,6 +229,24 @@
 :is(.calib, .calib-scope) input[type="range"]:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+/* The heads' two colours, as dots in a legend. */
+.calib .swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  vertical-align: -0.12rem;
+}
+
+.calib .swatch-left {
+  background: var(--heads-left);
+}
+
+.calib .swatch-right {
+  background: var(--heads-right);
 }
 
 .calib .readout {

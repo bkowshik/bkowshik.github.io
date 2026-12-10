@@ -82,9 +82,11 @@ const arrow = "650,424 860,424 860,372 965,450 860,528 860,476 650,476";
   .sim p {
     margin: 0;
   }
+  /* The screen gives up height so the figure, headline to caption, fits in one
+     window: 23rem is everything in the figure but the screen. */
   .sim-screen {
     display: block;
-    width: min(100%, calc((100vh - 14rem) * 16 / 9));
+    width: min(100%, max(20rem, calc((100vh - 23rem) * 16 / 9)));
     height: auto;
     margin-inline: auto;
   }
@@ -276,7 +278,7 @@ const arrow = "650,424 860,424 860,372 965,450 860,528 860,476 650,476";
             : t < ARROW[1]
               ? `Imagine squeezing your ${hand} hand.`
               : t < FEEDBACK[1]
-                ? `Keep imagining your ${hand} hand. The bar is a sham, as it was in the study's calibration runs.`
+                ? `Keep imagining your ${hand} hand. The bar is random: there is no trained decoder yet.`
                 : "Rest.";
       const run = i < cue.length / 2 ? 1 : 2;
       status.textContent = `Trial ${i + 1} of ${cue.length} · run ${run} · ${clock(elapsed)} elapsed · about ${Math.ceil((total - elapsed) / 60)} min left`;

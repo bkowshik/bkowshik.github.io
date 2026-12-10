@@ -1,0 +1,144 @@
+---
+import Figure from "./Figure.astro";
+import { clearest, positions } from "./data";
+import { HEAD } from "./heads";
+
+// The labels say which side each colour sits on, which holds for the clearest
+// person: quiet on the left for the right hand, and on the right for the left hand.
+const dots = positions.map(([x, y]) => ({
+  x: (HEAD.cx + x * HEAD.r) * 100,
+  y: (HEAD.cy - y * HEAD.r) * 100,
+}));
+---
+
+<Figure id="head-key">
+  <slot name="headline" slot="headline" />
+  <div class="hk" data-head-key data-id={clearest.id}>
+    <p class="hk-note hk-note-left">
+      <span class="hk-side">Left side</span>
+      <span class="swatch swatch-right"></span>quiet for the <strong>right</strong> hand
+    </p>
+    <div class="hk-head" aria-hidden="true">
+      <span>nose</span>
+      <div class="hk-canvas">
+        <canvas></canvas>
+        <svg viewBox="0 0 100 100">
+          {dots.map(d => <circle cx={d.x} cy={d.y} r="0.8" />)}
+        </svg>
+      </div>
+    </div>
+    <p class="hk-note hk-note-right">
+      <span class="hk-side">Right side</span>
+      <span class="swatch swatch-left"></span>quiet for the <strong>left</strong> hand
+    </p>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<style>
+  .hk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "head head"
+      "l r";
+    gap: 0.75rem 1rem;
+    font-family: var(--sans);
+  }
+  .hk-head {
+    grid-area: head;
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    max-width: 15rem;
+    margin-inline: auto;
+    font-size: 0.78rem;
+    color: var(--muted-foreground);
+  }
+  .hk-canvas {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .hk-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hk-canvas svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .hk-canvas circle {
+    fill: var(--foreground);
+    opacity: 0.55;
+  }
+  .hk-note {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .hk-note-left {
+    grid-area: l;
+  }
+  .hk-note-right {
+    grid-area: r;
+  }
+  .hk-side {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .hk-note strong {
+    color: var(--foreground);
+  }
+  /* Wide enough: a label on each side of the head, level with its middle. */
+  @media (min-width: 40rem) {
+    .hk {
+      grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 1fr);
+      grid-template-areas: "l head r";
+      align-items: center;
+      gap: 0 1.25rem;
+    }
+    .hk-note {
+      padding-top: 1.9rem;
+    }
+    .hk-note-left {
+      text-align: right;
+    }
+    .hk-note-right {
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  import { onPage } from "./client";
+  import { people } from "./data";
+  import { paint, headColours } from "./heads";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-head-key]");
+    if (!root) return;
+    const canvas = root.querySelector("canvas")!;
+    const person = people.find(p => p.id === Number(root.dataset.id))!;
+    const draw = () => paint(canvas, person.id, person.pattern, headColours(root));
+
+    draw();
+    const resize = new ResizeObserver(draw);
+    resize.observe(canvas.parentElement!);
+    const theme = new MutationObserver(draw);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      resize.disconnect();
+      theme.disconnect();
+    };
+  });
+</script>

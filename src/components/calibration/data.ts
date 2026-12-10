@@ -80,6 +80,11 @@ const at = (q: number) => byFull[Math.round(q * (byFull.length - 1))];
 
 export const cast = { A: at(0.9), B: at(0.5), C: at(0.1) };
 
+const side = (p: Person) =>
+  p.pattern[channels.indexOf("C4")] - p.pattern[channels.indexOf("C3")];
+/** The textbook case: the person whose rhythm differs most between the two sides of the head. */
+export const clearest = people.reduce((best, p) => (side(p) > side(best) ? p : best));
+
 export const stats = {
   n: people.length,
   median,

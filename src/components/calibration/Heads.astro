@@ -24,7 +24,7 @@ const castOf = new Map([
               class:list={["head", c && `head-${c}`]}
               data-id={p.id}
               style={`--i: ${i}`}
-              aria-label={`Person ${p.id}: a decoder trained on 60 of their trials of each hand is right ${pct(p.own[last])} of the time`}
+              aria-label={`Person ${p.id}: a computer could tell which hand they imagined ${pct(p.own[last])} of the time`}
             >
               <canvas aria-hidden="true" />
               {c && <span class="head-tag">{c.toUpperCase()}</span>}
@@ -35,20 +35,20 @@ const castOf = new Map([
     </div>
     <aside class="heads-panel" aria-live="polite">
       <div class="heads-legend">
-        <p><span class="swatch swatch-left"></span>quieter while imagining the <strong>left</strong> hand</p>
-        <p><span class="swatch swatch-right"></span>quieter while imagining the <strong>right</strong> hand</p>
-        <p class="heads-hint">Hover or tap a head for its learning curve.</p>
+        <p class="heads-lead">Brain activity was quieter while imagining</p>
+        <p><span class="swatch swatch-left"></span>the <strong>left</strong> hand</p>
+        <p><span class="swatch swatch-right"></span>the <strong>right</strong> hand</p>
+        <p class="heads-hint">Hover or tap any head.</p>
       </div>
       <div class="heads-detail" data-detail hidden>
         <p class="heads-who" data-who></p>
-        <svg viewBox="0 0 240 120" class="heads-spark" aria-hidden="true">
-          <line class="chance" x1="0" x2="240" y1="90" y2="90"></line>
-          <line class="bar-line" x1="0" x2="240" y1="54" y2="54"></line>
-          <path data-spark fill="none" stroke="var(--foreground)" stroke-width="2"></path>
-          <text x="238" y="50" text-anchor="end">70%</text>
-          <text x="238" y="104" text-anchor="end">coin flip</text>
-        </svg>
-        <p class="readout" data-what></p>
+        <p class="heads-score" data-score></p>
+        <div class="heads-meter" data-meter aria-hidden="true">
+          <span class="heads-fill"></span>
+          <span class="heads-tick"></span>
+          <span class="heads-guessing">guessing, 50%</span>
+        </div>
+        <p>How often a computer could tell which hand this person imagined.</p>
       </div>
     </aside>
   </div>
@@ -59,12 +59,6 @@ const castOf = new Map([
   .heads {
     display: grid;
     gap: 1.25rem;
-    --heads-left: #7b6cf0;
-    --heads-right: #e3912c;
-  }
-  :global([data-theme="dark"]) .heads {
-    --heads-left: #a99cff;
-    --heads-right: #f0a84a;
   }
   @media (min-width: 60rem) {
     .heads {
@@ -146,23 +140,6 @@ const castOf = new Map([
   .heads-panel p {
     margin: 0 0 0.5rem;
   }
-  .heads-legend p:not(.heads-hint) {
-    white-space: nowrap;
-  }
-  .swatch {
-    display: inline-block;
-    width: 0.9rem;
-    height: 0.9rem;
-    margin-right: 0.45rem;
-    border-radius: 50%;
-    vertical-align: -0.12rem;
-  }
-  .swatch-left {
-    background: var(--heads-left);
-  }
-  .swatch-right {
-    background: var(--heads-right);
-  }
   .heads-hint {
     color: var(--muted-foreground);
   }
@@ -175,22 +152,53 @@ const castOf = new Map([
     font-weight: 600;
     color: var(--foreground);
   }
-  .heads-spark {
-    width: 100%;
-    margin: 0.25rem 0 0.5rem;
+  .heads-panel .heads-score {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
   }
-  .heads-spark text {
-    font-size: 11px;
+  /* A 0 to 100% track, filled to the score, with a tick at 50%. */
+  .heads-meter {
+    position: relative;
+    height: 6px;
+    margin: 0.6rem 0 1.9rem;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--foreground) 14%, transparent);
+  }
+  .heads-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--score, 0%);
+    border-radius: 3px;
+    background: var(--foreground);
+  }
+  .heads-tick {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--muted-foreground);
+  }
+  .heads-guessing {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--muted-foreground);
   }
 </style>
 
 <script>
   import { onPage } from "./client";
-  import { people, positions, cast, K, BAR, crossing, pct, mins } from "./data";
+  import { people, cast, K, pct } from "./data";
+  import { paint, headColours } from "./heads";
 
-  const N = 40;
-  const SIGMA = 0.2;
-  const SCALE = 0.35;
   const names = new Map([
     [cast.A.id, "Person A"],
     [cast.B.id, "Person B"],
@@ -199,156 +207,27 @@ const castOf = new Map([
   const byId = new Map(people.map(p => [p.id, p]));
   const last = K.length - 1;
 
-  // Grid over the head's square [-1, 1]²: each node's weights on the electrodes, and how
-  // strongly to show it, fading with distance from the nearest electrode.
-  const grid = (() => {
-    const w: number[][] = [];
-    const fade = new Float32Array(N * N);
-    for (let row = 0; row < N; row++)
-      for (let col = 0; col < N; col++) {
-        const x = (col / (N - 1)) * 2 - 1;
-        const y = 1 - (row / (N - 1)) * 2;
-        let near = Infinity;
-        w.push(
-          positions.map(([px, py]) => {
-            const d2 = (x - px) ** 2 + (y - py) ** 2;
-            near = Math.min(near, Math.sqrt(d2));
-            return Math.exp(-d2 / (2 * SIGMA * SIGMA));
-          })
-        );
-        fade[row * N + col] = 1 - Math.min(1, Math.max(0, (near - 0.18) / 0.3));
-      }
-    return { w, fade };
-  })();
-
-  function field(pattern: number[]) {
-    const out = new Float32Array(N * N);
-    grid.w.forEach((w, i) => {
-      let num = 0;
-      let den = 0;
-      for (let c = 0; c < w.length; c++) {
-        num += w[c] * pattern[c];
-        den += w[c];
-      }
-      out[i] = (grid.fade[i] * num) / den;
-    });
-    return out;
-  }
-
-  function sample(f: Float32Array, x: number, y: number) {
-    const gx = Math.min(N - 1.001, Math.max(0, ((x + 1) / 2) * (N - 1)));
-    const gy = Math.min(N - 1.001, Math.max(0, ((1 - y) / 2) * (N - 1)));
-    const c = Math.floor(gx);
-    const r = Math.floor(gy);
-    const u = gx - c;
-    const v = gy - r;
-    const i = r * N + c;
-    return (
-      f[i] * (1 - u) * (1 - v) +
-      f[i + 1] * u * (1 - v) +
-      f[i + N] * (1 - u) * v +
-      f[i + N + 1] * u * v
-    );
-  }
-
-  const grain = (x: number, y: number) => {
-    const h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-    return h - Math.floor(h);
-  };
-
-  function rgb(color: string) {
-    const ctx = document.createElement("canvas").getContext("2d")!;
-    ctx.fillStyle = color;
-    const hex = ctx.fillStyle as string;
-    return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  }
-
-  // A watercolour wash: wobbly edges, pigment pooling where a wash ends, and paper grain.
-  function paint(canvas: HTMLCanvasElement, id: number, pattern: number[], left: number[], right: number[], ink: string) {
-    const size = canvas.clientWidth;
-    if (!size) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = canvas.height = Math.round(size * dpr);
-    const ctx = canvas.getContext("2d")!;
-    const f = field(pattern);
-    const s = canvas.width;
-    const r = s * 0.4;
-    const cx = s / 2;
-    const cy = s * 0.53;
-    const ph = [1.7, 4.1, 2.9, 5.3].map(p => p * (id % 7 + 1));
-    const img = ctx.createImageData(s, s);
-    for (let py = 0; py < s; py++)
-      for (let px = 0; px < s; px++) {
-        const dx = (px - cx) / r;
-        const dy = (cy - py) / r;
-        if (dx * dx + dy * dy > 0.985) continue;
-        const wx = dx + 0.05 * Math.sin(6.3 * dy + ph[0]) + 0.025 * Math.sin(13 * dx + ph[1]);
-        const wy = dy + 0.05 * Math.sin(5.7 * dx + ph[2]) + 0.025 * Math.sin(11 * dy + ph[3]);
-        const v = sample(f, wx, wy);
-        const a = Math.min(1, Math.abs(v) / SCALE);
-        if (a < 0.04) continue;
-        const pool = a > 0.15 ? 0.3 * Math.exp(-(((a - 0.32) / 0.07) ** 2)) : 0;
-        const paper = 0.82 + 0.3 * grain(px / dpr, py / dpr);
-        const alpha = Math.min(1, (0.72 * a ** 1.15 + pool) * paper);
-        const [cr, cg, cb] = v > 0 ? left : right;
-        img.data.set([cr, cg, cb, Math.round(255 * alpha)], (py * s + px) * 4);
-      }
-    ctx.clearRect(0, 0, s, s);
-    ctx.putImageData(img, 0, 0);
-
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = Math.max(1, s * 0.012);
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.moveTo(cx - r * 0.16, cy - r * 0.985);
-    ctx.lineTo(cx, cy - r * 1.2);
-    ctx.lineTo(cx + r * 0.16, cy - r * 0.985);
-    ctx.moveTo(cx - r, cy - r * 0.18);
-    ctx.quadraticCurveTo(cx - r * 1.14, cy, cx - r, cy + r * 0.18);
-    ctx.moveTo(cx + r, cy - r * 0.18);
-    ctx.quadraticCurveTo(cx + r * 1.14, cy, cx + r, cy + r * 0.18);
-    ctx.stroke();
-  }
-
-  function spark(own: number[]) {
-    const x = (k: number) => ((k - K[0]) / (K[last] - K[0])) * 236 + 2;
-    const y = (v: number) => 90 - (v - 0.5) * 180;
-    return own
-      .map((v, i) => `${i ? "L" : "M"}${x(K[i]).toFixed(1)},${y(Math.max(0.4, v)).toFixed(1)}`)
-      .join("");
-  }
-
   onPage(() => {
     const root = document.querySelector<HTMLElement>("[data-heads]");
     if (!root) return;
     const heads = Array.from(root.querySelectorAll<HTMLButtonElement>(".head"));
     const detail = root.querySelector<HTMLElement>("[data-detail]")!;
     const who = root.querySelector<HTMLElement>("[data-who]")!;
-    const what = root.querySelector<HTMLElement>("[data-what]")!;
-    const path = root.querySelector<SVGPathElement>("[data-spark]")!;
+    const score = root.querySelector<HTMLElement>("[data-score]")!;
+    const meter = root.querySelector<HTMLElement>("[data-meter]")!;
 
     const draw = () => {
-      const style = getComputedStyle(root);
-      const left = rgb(style.getPropertyValue("--heads-left").trim());
-      const right = rgb(style.getPropertyValue("--heads-right").trim());
-      const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink-soft").trim();
+      const colours = headColours(root);
       for (const h of heads)
-        paint(h.querySelector("canvas")!, Number(h.dataset.id), byId.get(Number(h.dataset.id))!.pattern, left, right, ink);
+        paint(h.querySelector("canvas")!, Number(h.dataset.id), byId.get(Number(h.dataset.id))!.pattern, colours);
     };
 
     const show = (h: HTMLButtonElement) => {
       const p = byId.get(Number(h.dataset.id))!;
       heads.forEach(x => x.classList.toggle("on", x === h));
-      const k70 = crossing(p.own, BAR);
       who.textContent = names.get(p.id) ?? `Person ${p.id}`;
-      path.setAttribute("d", spark(p.own));
-      what.textContent =
-        `${pct(p.own[last])} with 60 trials of each hand (${mins(60)} min of cues). ` +
-        (k70 === null
-          ? "Never reaches 70%."
-          : `First reaches 70% after ${Math.round(k70)} of each hand.`) +
-        ` A decoder trained on strangers: ${pct(p.strangers)}.`;
+      score.textContent = pct(p.own[last]);
+      meter.style.setProperty("--score", `${Math.round(p.own[last] * 100)}%`);
       detail.hidden = false;
     };
 

@@ -8,15 +8,16 @@ type Props = { id?: string };
 const { id } = Astro.props;
 const last = K.length - 1;
 const k20 = K.indexOf(20);
-const LAST_STEP = 6;
+const LAST_STEP = 5;
 
 const labels = spread(
   [
-    { key: "a", text: "A", y: y(cast.A.own[last]), from: 4 },
-    { key: "b", text: "B", y: y(cast.B.own[last]), from: 3 },
-    { key: "c", text: "C", y: y(cast.C.own[last]), from: 4 },
-    { key: "median", text: "median", y: y(stats.median[last]), from: 4 },
-    { key: "bar", text: "70% bar", y: y(BAR), from: 4 },
+    { key: "a", text: "A", y: y(cast.A.own[last]), from: 3 },
+    { key: "b", text: "B", y: y(cast.B.own[last]), from: 2 },
+    { key: "c", text: "C", y: y(cast.C.own[last]), from: 3 },
+    { key: "chance", text: "coin flip", y: y(0.5), from: 1 },
+    { key: "median", text: "median", y: y(stats.median[last]), from: 3 },
+    { key: "bar", text: "70% bar", y: y(BAR), from: 3 },
   ],
   17
 );
@@ -34,8 +35,8 @@ const readout = (i: number) =>
         role="img"
         aria-label={`Accuracy against labelled trials of each hand for ${stats.n} people. The median rises from ${pct(stats.median[0])} to ${pct(stats.median[last])} at ${K_MAX} trials; a decoder trained on strangers scores ${pct(stats.strangersMedian)} for the median person.`}
       >
-        <Axes minutesFrom={5} />
-        <g data-from="4">
+        <Axes minutesFrom={4} />
+        <g data-from="3">
           <path class="iqr" d={band(stats.q25, stats.q75)} />
           {people.map(p => <path class="person" d={curve(p.own)} />)}
           <line
@@ -49,7 +50,13 @@ const readout = (i: number) =>
           <path class="cast cast-c" d={curve(cast.C.own)} />
           <path class="median" d={curve(stats.median)} />
         </g>
-        <g data-from="2">
+        <g class="kc-guess off">
+          <line class="guess-line" y1={M.top} y2={H - M.bottom} />
+          <text class="guess" y={M.top - 4} text-anchor="middle">
+            your guess
+          </text>
+        </g>
+        <g data-from="4">
           <line
             class="strangers-line"
             x1={x(0)}
@@ -57,21 +64,24 @@ const readout = (i: number) =>
             y1={y(stats.strangersMedian)}
             y2={y(stats.strangersMedian)}
           />
-          <text
-            class="strangers"
-            x={x(0) + 6}
-            y={y(stats.strangersMedian) - 10}
-          >
-            trained on 86 others
-          </text>
         </g>
-        <g data-from="3">
+        <g data-from="2">
           <path class="cast cast-b" d={curve(cast.B.own)} />
         </g>
+        <text
+          class="strangers"
+          data-from="4"
+          x={x(0) + 6}
+          y={y(stats.strangersMedian) - 10}
+        >
+          trained on 86 others
+        </text>
         {
           labels.map(l => (
             <text
-              class={l.key.length === 1 ? `cast-${l.key}` : "label-strong"}
+              class={
+                l.key.length === 1 ? `cast-${l.key}` : l.key === "chance" ? undefined : "label-strong"
+              }
               data-from={l.from}
               x={x(K_MAX) + 8}
               y={l.y}
@@ -83,13 +93,13 @@ const readout = (i: number) =>
         }
         {
           stats.cross70 !== null && (
-            <g data-from="4">
+            <g data-from="3">
               <line
                 class="bar-line"
                 x1={x(stats.cross70)}
                 x2={x(stats.cross70)}
                 y1={y(BAR)}
-                y2={M.top + 14}
+                y2={M.top + 24}
               />
               <circle
                 cx={x(stats.cross70)}
@@ -100,7 +110,7 @@ const readout = (i: number) =>
               <text
                 class="label-strong"
                 x={x(stats.cross70) - 6}
-                y={M.top + 10}
+                y={M.top + 20}
                 text-anchor="end"
               >
                 median first reaches 70% at ~{round(stats.cross70)}
@@ -110,7 +120,7 @@ const readout = (i: number) =>
         }
         {
           stats.crossStrangers !== null && (
-            <g data-from="5">
+            <g data-from="4">
               <line
                 class="bar-line"
                 x1={x(stats.crossStrangers)}
@@ -135,12 +145,6 @@ const readout = (i: number) =>
             </g>
           )
         }
-        <g class="kc-guess off">
-          <line class="guess-line" y1={M.top} y2={H - M.bottom} />
-          <text class="guess" y={M.top - 4} text-anchor="middle">
-            your guess
-          </text>
-        </g>
         <g data-from={LAST_STEP}>
           <path class="kc-focus" d="" />
           <g class="kc-cursor" transform={`translate(${x(20)},0)`}>
@@ -349,7 +353,8 @@ const readout = (i: number) =>
       if (k === null) return;
       for (const a of ["x1", "x2"])
         guess.querySelector("line")!.setAttribute(a, String(x(k)));
-      guess.querySelector("text")!.setAttribute("x", String(x(k)));
+      // Kept clear of the "100%" tick label when the guess is only a trial or two.
+      guess.querySelector("text")!.setAttribute("x", String(Math.max(x(k), x(0) + 36)));
     });
 
     wrap.classList.add("kc-js");

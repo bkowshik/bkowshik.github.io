@@ -12,6 +12,7 @@ import Entry from "@/components/home/Entry.astro";
 import Section from "@/components/home/Section.astro";
 import { sections } from "@/components/home/sections";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { authorSchema } from "@/utils/authorSchema";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -31,9 +32,23 @@ const homePosts = [
 const homePath = getRelativeLocaleUrl(locale, "");
 
 const mailUrl = config.socials.find(({ name }) => name === "mail")?.url;
+
+// The landing page is about one person, so it says so to search engines.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  mainEntity: authorSchema,
+};
 ---
 
 <Layout>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(structuredData)}
+    />
+  </Fragment>
   <Header />
   <main
     id="main-content"

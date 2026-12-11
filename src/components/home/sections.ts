@@ -1,20 +1,26 @@
 /** The landing page's lists: a new paper, competition or library is a new entry. */
 
+import config from "@/config";
+
+export type Link = { label: string; href: string };
+
 export type Entry = {
   title: string;
   meta?: string;
   description: string;
-  links?: { label: string; href: string }[];
+  links?: Link[];
 };
 
 export type Section = {
   id: string;
   label: string;
-  intro?: string;
+  /** Plain text, or text and links in reading order. */
+  intro?: string | (string | Link)[];
   entries: Entry[];
 };
 
 const universalBrain = "https://github.com/facebookresearch/universal-brain";
+const orcid = config.socials.find(({ name }) => name === "orcid")?.url;
 // The single-subject track; the cross-subject track adds "-cross-subject".
 const rehab =
   "https://www.kaggle.com/competitions/low-cost-motor-imagery-decoding-for-rehab";
@@ -38,6 +44,13 @@ export const sections: Section[] = [
   {
     id: "papers",
     label: "Papers",
+    ...(orcid && {
+      intro: [
+        "The full list is on my ",
+        { label: "ORCID record", href: orcid },
+        ".",
+      ],
+    }),
     entries: [
       {
         title:

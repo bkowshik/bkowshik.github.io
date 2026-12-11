@@ -1,11 +1,10 @@
 ---
-type Props = {
-  id: string;
-  label: string;
-  intro?: string;
-};
+import type { Section } from "./sections";
+
+type Props = Omit<Section, "entries">;
 
 const { id, label, intro } = Astro.props;
+const introParts = typeof intro === "string" ? [intro] : intro;
 ---
 
 <section
@@ -21,9 +20,19 @@ const { id, label, intro } = Astro.props;
   </h2>
   <div>
     {
-      intro && (
+      introParts && (
         <p class="text-ink-soft mb-7 font-serif text-[1.12rem] leading-relaxed">
-          {intro}
+          {introParts.map(part =>
+            typeof part === "string" ? (
+              part
+            ) : (
+              <a
+                class="decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-4 transition-colors"
+                href={part.href}
+                set:text={part.label}
+              />
+            )
+          )}
         </p>
       )
     }

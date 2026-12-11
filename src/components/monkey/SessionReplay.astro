@@ -123,7 +123,7 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
   </svg>
   <div class="mk-controls" data-controls hidden>
     <button class="primary" type="button" data-play>▶ Play the sitting at 30×</button>
-    <label><input type="checkbox" data-voice /> Speak the cues</label>
+    <label><input type="checkbox" data-voice checked /> <span data-voice-label>Speak the cues</span></label>
     <span class="mk-readout" data-readout>Hover over the chart for a moment's numbers.</span>
   </div>
   <slot name="caption" slot="caption" />
@@ -167,9 +167,15 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
         days.map(d => `${d.label} <b>${pct(alphaAt(d, t))}</b>`).join(" · ");
     };
 
+    // Browsers speak only after the reader has touched the page; until then, say how to hear the cues.
+    const voiceLabel = fig.querySelector<HTMLElement>("[data-voice-label]")!;
+    const canSpeak = () => !("userActivation" in navigator) || navigator.userActivation.hasBeenActive;
+    const onTouch = () => (voiceLabel.textContent = "Speak the cues");
+
     const say = (text: string) => {
       cueNow.textContent = `“${text}”`;
       if (!voice.checked) return;
+      if (!canSpeak()) voiceLabel.textContent = "Speak the cues (click anywhere to hear them)";
       speechSynthesis.cancel();
       speechSynthesis.speak(new SpeechSynthesisUtterance(text));
     };
@@ -216,8 +222,15 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
     };
     hit.addEventListener("pointermove", onMove);
     hit.addEventListener("pointerleave", onLeave);
+    document.addEventListener("pointerdown", onTouch, { once: true });
+    document.addEventListener("keydown", onTouch, { once: true });
+
+    // The sitting plays as soon as the page opens, unless the reader asked for less motion.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) start();
 
     return () => {
+      document.removeEventListener("pointerdown", onTouch);
+      document.removeEventListener("keydown", onTouch);
       stop();
       if ("speechSynthesis" in window) speechSynthesis.cancel();
     };

@@ -1,6 +1,6 @@
 ---
 title: "Monkey to Miracle: recording my brain while I meditate"
-description: "Seven minutes of guided meditation, one EEG electrode on my forehead, and a recording every sitting. An interactive first look at a small, personal brain dataset."
+description: "Seven minutes of guided meditation, one EEG electrode on my forehead, and a recording every sitting. What the project is, and why I started it."
 pubDatetime: 2026-12-11T00:00:00+05:30
 draft: true
 ---
@@ -10,42 +10,44 @@ import Kicker from "@/components/calibration/Kicker.astro";
 import Cover from "@/components/calibration/Cover.astro";
 import SessionReplay from "@/components/monkey/SessionReplay.astro";
 import Electrodes from "@/components/monkey/Electrodes.astro";
-import Spectrum from "@/components/monkey/Spectrum.astro";
-import BandShift from "@/components/monkey/BandShift.astro";
-import Scorecard from "@/components/monkey/Scorecard.astro";
 import Day from "@/components/monkey/Day.astro";
-import { facts, pct, times } from "@/components/monkey/data";
+import { facts } from "@/components/monkey/data";
 
 <Defs />
 
 <SessionReplay>
-  <span slot="caption">One sitting, 13 minutes 46 seconds, recorded from one electrode on my forehead. Each line is one day: <Day d={1}>{facts.first}</Day> and <Day d={2}>{facts.last}</Day>. Up is alpha, a brain rhythm that grows when the eyes close. Grey shading is eyes closed; the violet band is the meditation, and its hatched start the app's spoken instructions. Press play to run the sitting with the timer's cues.</span>
+  <span slot="caption">One sitting, 13 minutes 46 seconds, played thirty times faster with the timer's spoken cues. The lines are my first two sittings, <Day d={1}>{facts.first}</Day> and <Day d={2}>{facts.last}</Day>, recorded from one electrode on my forehead. Up is alpha, a brain rhythm that grows when the eyes close. Grey shading is eyes closed; the violet band is the meditation, and its hatched start the app's spoken instructions.</span>
 </SessionReplay>
 
 The first rhythm anyone saw in a human brain was the one that appears when you close your eyes. Hans Berger, a German psychiatrist, made the first recording of a human brain's electrical activity in 1924, and in 1929 he described its most prominent wave and called it alpha ([Berger, 1929](https://doi.org/10.1007/BF01797193)). He had set out looking for something stranger: as a young soldier he was thrown from his horse into the path of artillery, and his sister, far away, sensed the danger the same day. That convinced him that thought could travel, and he wanted to find the energy that carried it ([Millett, 2001](https://doi.org/10.1353/pbm.2001.0070)). What he found was quieter. Five years later, two physiologists in Cambridge showed the rhythm came with the eyes closed and vanished when they opened, and named it after him: the Berger rhythm ([Adrian & Matthews, 1934](https://doi.org/10.1093/brain/57.4.355)).
 
-A century on, it was the first thing I looked for on a small board taped to my own forehead.
+A century on, it is the rhythm I watch for on a small board taped to my own forehead.
 
 I meditated long before I worked with EEG, and felt what it did for me before I could measure anything. Now I work on brain-computer interfaces, so I am putting the two together. I sit for a seven-minute guided meditation, the board records before, during and after, and I keep every recording.
 
-The project is called **Monkey to Miracle**, and it lives at [monkey.bkowshik.in](https://monkey.bkowshik.in/). This post is what it is, how a sitting is recorded, and what the first two sittings show.
+The project is called **Monkey to Miracle**, and it lives at [monkey.bkowshik.in](https://monkey.bkowshik.in/). This post is what it is and why I started it. What the recordings show comes in the posts after it.
 
 <Kicker>The name</Kicker>
 
 ## From monkey mind to miracle mind
 
-*Monkey mind* is an old name for the restless mind, and an old image. In one of the Buddha's discourses, the mind, by day and by night, is compared to a monkey moving through a forest: it grabs one branch, lets go, and grabs another ([SN 12.61](https://www.accesstoinsight.org/tipitaka/sn/sn12/sn12.061.than.html)). Chinese has carried the image for centuries as 心猿, the mind-monkey ([Carr, 1993](https://doi.org/10.1093/ijl/6.3.149)).
+*Monkey mind* is an old name for the restless mind, and an old image. In one of the Buddha's discourses, the mind, by day and by night, is compared to a monkey moving through a forest: it grabs one branch, lets go, and grabs another ([SN 12.61](https://www.accesstoinsight.org/tipitaka/sn/sn12/sn12.061.than.html)). Chinese has carried the image for centuries as 心猿, the mind-monkey ([Carr, 1993](https://doi.org/10.1093/ijl/6.3.149)). Anyone who has tried to sit still for a minute has met the monkey.
 
-Anyone who has tried to sit still for a minute knows the monkey, and it is busy the rest of the day too. When an iPhone app asked about 2,250 adults, at random moments, what they were doing and what they were thinking about, their minds were elsewhere 46.9% of the time, and they were less happy when they were ([Killingsworth & Gilbert, 2010](https://doi.org/10.1126/science.1192439)).
+The meditation I do is the seven-minute one in [Miracle of Mind](https://isha.sadhguru.org/global/en/miracle-of-mind), a free app from Sadhguru and Isha Foundation. Sadhguru launched it on Mahashivratri night in February 2025, and Isha reports it passed a million downloads within 15 hours ([Isha](https://isha.sadhguru.org/en/blog/article/miracle-of-mind-app-mental-wellbeing)). The app has a phrase for the practice: *from monkey mind to miracle mind*. The same mind, once it stops running on its own, is the miracle.
 
-The meditation I do is the seven-minute one in [Miracle of Mind](https://isha.sadhguru.org/global/en/miracle-of-mind), a free app from Sadhguru and Isha Foundation. Sadhguru launched it on Mahashivratri night in February 2025, and Isha reports it passed a million downloads within 15 hours ([Isha](https://isha.sadhguru.org/en/blog/article/miracle-of-mind-app-mental-wellbeing)). The app has a phrase for the practice: *from monkey mind to miracle mind*. The same mind, once it stops running on its own, is the miracle. The project's name is the direction a sitting is meant to take.
+That is the direction a sitting is meant to take, and the project's name.
 
-I want four things from it:
+<Kicker>Why</Kicker>
 
-- **To meditate regularly.** A recording I want to keep is a good reason to sit.
-- **To build my own dataset,** sitting by sitting, and learn what it can and cannot show.
-- **To write it up here,** as a small project anyone curious could start.
-- **To nudge someone into meditating.** Any practice, any app. Mental health is worth a few minutes a day.
+## Four reasons to sit with a sensor on
+
+**To meditate regularly.** A habit is easier to keep when something is counting. The [Journey](https://monkey.bkowshik.in/journey/) page draws a calendar with a square for every day, filled in when I sit. An empty square is a small, honest nudge.
+
+**To build my own dataset.** Most EEG studies of meditation record many people, once each. This records one person, many times: the same chair, the same audio, the same three spots on the head. There is a precedent for that design. John Chuang recorded himself every day for a year on a single-channel forehead headset, and his brain's resting rhythms stayed recognisably his from the first day to the last ([Chuang, 2021](https://doi.org/10.1109/EMBC46164.2021.9630280)). I want to learn what a dataset like that can show, and, as honestly, what it can't.
+
+**To write it up.** I work on brain-computer interfaces, where most data come from labs with expensive caps. This is the other end: a board on a desk, a browser and a notebook. I want to see how far that gets, and write it up here as a small project anyone curious could start.
+
+**To nudge someone into meditating.** The monkey is busy all day, not only on the cushion. When an iPhone app asked about 2,250 adults, at random moments, what they were doing and what they were thinking about, their minds were elsewhere 46.9% of the time, and they were less happy when they were ([Killingsworth & Gilbert, 2010](https://doi.org/10.1126/science.1192439)). Any practice, any app. Mental health is worth a few minutes a day.
 
 <Kicker>The setup</Kicker>
 
@@ -53,14 +55,12 @@ I want four things from it:
 
 A research EEG cap has 32 to 128 electrodes, and a lab to go with it. Muse, the best-known meditation headband, has four dry ones, on the forehead and behind the ears ([Krigolson et al., 2017](https://doi.org/10.3389/fnins.2017.00109)). I use three gel electrodes, and record one channel.
 
-The board is a [Neuro PlayGround Lite](https://docs.upsidedownlabs.tech/hardware/bioamp/neuro-play-ground-lite/index.html) from Upside Down Labs, a small three-channel board built around an ESP32-C6 chip with a 12-bit converter. It streams over Bluetooth to [Chords-Web](https://docs.upsidedownlabs.tech/software/chords/chords-web/index.html), Upside Down Labs' open-source app that runs in Chrome. There is nothing to install: 500 samples a second come in, and a CSV file goes out.
+The board is a [Neuro PlayGround Lite](https://docs.upsidedownlabs.tech/hardware/bioamp/neuro-play-ground-lite/index.html) from Upside Down Labs, a small three-channel board built around an ESP32-C6 chip. It streams over Bluetooth to [Chords-Web](https://docs.upsidedownlabs.tech/software/chords/chords-web/index.html), Upside Down Labs' open-source app that runs in Chrome. There is nothing to install: 500 samples a second come in, and a CSV file goes out.
 
 <Electrodes>
   <span slot="headline">Three gel electrodes, the same three spots every sitting</span>
-  <span slot="caption">The recorded channel is the voltage between the forehead and the left mastoid. The forehead sits close to the eyes and the forehead muscle, which matters later. Full setup: [Start a recording](https://github.com/bkowshik/monkey-to-miracle/blob/main/docs/start-recording.md).</span>
+  <span slot="caption">The recorded channel is the voltage between the forehead and the left mastoid, the bony bump behind the ear. Full setup, from flashing the board to saving the file: [Start a recording](https://github.com/bkowshik/monkey-to-miracle/blob/main/docs/start-recording.md).</span>
 </Electrodes>
-
-One catch: the board doesn't say how its readings map to microvolts, the usual unit of EEG, because Upside Down Labs doesn't publish the amplifier's gain. So everything here is relative: shares of power, ratios and frequencies, in which the unknown gain cancels out.
 
 <Kicker>The sitting</Kicker>
 
@@ -68,86 +68,35 @@ One catch: the board doesn't say how its readings map to microvolts, the usual u
 
 Each sitting is one continuous recording in five blocks: 1 minute with eyes open, 2 minutes with eyes closed, the meditation, 2 more minutes with eyes closed, and 1 with eyes open. The meditation is the app's audio: 46 seconds of instructions, then 7 minutes. Eyes-closed rest on both sides means that before and after compare like with like.
 
-I can't watch a clock with my eyes closed, so I made a [timer](https://monkey.bkowshik.in/timer/): one web page that rings a soft bell and speaks each cue, "Close your eyes", "Start the meditation", and so on. That is what the play button in the figure at the top does, thirty times faster.
+I can't watch a clock with my eyes closed, so I made a [timer](https://monkey.bkowshik.in/timer/): one web page that rings a soft bell and speaks each cue, "Close your eyes", "Start the meditation", and so on. It is what plays in the figure at the top, thirty times faster.
 
-The recording needs no markers, because my eyes mark the blocks themselves. In the figure at the top, alpha jumps at one minute, when my eyes close, and falls near the end, when they open. The dip at three minutes is me opening my eyes to tap play.
+The recording needs no markers, because my eyes mark the blocks themselves. At the top, alpha jumps at one minute, when my eyes close, and falls near the end, when they open. The dip at three minutes is me opening my eyes to tap play.
 
-<Kicker>Is it working?</Kicker>
+<Kicker>What's next</Kicker>
 
-## Berger's test, a century later
+## Questions for the posts to come
 
-A forehead electrode is not where alpha is strongest; that is the back of the head. So the first question was Berger's: does this setup see a brain at all, or only eyes and muscle? Closing the eyes is the cleanest test there is, because it raises alpha across the whole scalp, the forehead included ([Barry et al., 2007](https://doi.org/10.1016/j.clinph.2007.07.028)).
+The [Journey](https://monkey.bkowshik.in/journey/) page draws every sitting as it comes in. The posts here are where I will slow down and explain, one question at a time:
 
-<Spectrum>
-  <span slot="headline">Close the eyes, and a bump rises near 10 Hz</span>
-  <span slot="caption">How the forehead signal's power spreads across frequencies, as a share of all power from 1 to 40 Hz, in each part of the sitting. Lines: <Day d={1}>{facts.first}</Day> and <Day d={2}>{facts.last}</Day>. Below 3 Hz, left out here, the forehead mostly picks up the eyes moving.</span>
-</Spectrum>
-
-With my eyes open, power falls away smoothly from the slow end. With them closed, a tall bump rises between 8 and 12 cycles a second, and nearly half the power moves into it. That bump is Berger's rhythm.
-
-The two days' eyes-closed spectra are almost the same shape: they correlate at {facts.spectrumR.toFixed(2)}. That is expected. A person's resting spectrum is steady enough over weeks to tell people apart ([Näpflin et al., 2007](https://doi.org/10.1016/j.clinph.2007.07.022)), and when John Chuang recorded himself on a single-channel forehead headset every day for a year, his spectra stayed alike from the first day to the last ([Chuang, 2021](https://doi.org/10.1109/EMBC46164.2021.9630280)).
-
-Every recording now goes through three checks before I trust it:
-
-1. **Alpha reacts to the eyes.** In the rest before the meditation, alpha is {times(facts.reactivity[0])} as strong with my eyes closed as open on {facts.first}, and {times(facts.reactivity[1])} on {facts.last}. Eyes and muscle don't do that; the brain does.
-2. **The rhythm repeats.** Alpha's centre frequency, with my eyes closed, was {facts.centre[0]} Hz on one day and {facts.centre[1]} Hz on the other.
-3. **The blocks match the timer.** My eyes should close and open again 706 seconds apart. On {facts.last} this check failed: the gap came out {Math.abs(facts.timing.drift_s)} seconds short, and my blink rate barely changed with my eyes closed. That sitting's blocks are less certain.
-
-<Kicker>First look</Kicker>
-
-## Before, during, after
-
-The [Journey](https://monkey.bkowshik.in/journey/) page draws every sitting, and grows by a day each time I record. Its central question: what changes from the rest before the meditation, through each of its seven minutes, to the rest after? Three rhythms, all with my eyes closed: theta, slower than alpha and linked to drowsiness and to deep focus; alpha; and beta, faster, linked to alert, busy thinking.
-
-<BandShift>
-  <span slot="headline">Guess first, then see what alpha did</span>
-  <span slot="caption">Each rhythm as a share of 4–30 Hz power at the forehead electrode, eyes closed throughout. Before and after are the 2-minute rests; 1 to 7 are the meditation's minutes. Lines: <Day d={1}>{facts.first}</Day> and <Day d={2}>{facts.last}</Day>.</span>
-</BandShift>
-
-Alpha fell, from {pct(facts.alpha[0][0])} to {pct(facts.alpha[0][1])} on {facts.first} and from {pct(facts.alpha[1][0])} to {pct(facts.alpha[1][1])} on {facts.last}. Beta rose, from {pct(facts.beta[0][0])} to {pct(facts.beta[0][1])} and from {pct(facts.beta[1][0])} to {pct(facts.beta[1][1])}. Theta rose on the first day and stayed put on the second.
-
-That is not what I expected, and it is not what most studies report.
-
-<Kicker>Checked against research</Kicker>
-
-## Three agree, one differs, three are open
-
-After the first two sittings I checked each thing I saw against published EEG research.
-
-<Scorecard>
-  <span slot="headline">The sensor behaves like EEG; the meditation doesn't look like the textbook</span>
-  <span slot="caption">A fuller version, with more sources, is on the [Journey](https://monkey.bkowshik.in/journey/) page. No study has recorded EEG during this seven-minute meditation; the nearest is of Isha Yoga meditators watching the breath ([Saketh et al., 2026](https://doi.org/10.1038/s42003-026-10473-9)).</span>
-</Scorecard>
-
-The checks on the sensor hold. The findings about the meditation itself don't, or not yet. In a review of 56 studies, more alpha than at rest was the most common finding in meditation ([Lomas et al., 2015](https://doi.org/10.1016/j.neubiorev.2015.09.018)); mine went the other way. The plainest reading of falling alpha is a drowsy or wandering mind: people counting their breaths had less alpha in the seconds before they noticed their minds had wandered than in the seconds after ([Braboszcz & Delorme, 2011](https://doi.org/10.1016/j.neuroimage.2010.10.008)). And rising beta may not be the brain at all. When muscles are paralysed, scalp power above 20 Hz drops many times over, so most of it is muscle ([Whitham et al., 2007](https://doi.org/10.1016/j.clinph.2007.04.027)), and my electrode sits on the forehead's. One channel can't tell these apart, and two sittings can't tell a pattern from a coincidence.
+- **Is it really seeing a brain?** Berger's test, a century later: does alpha rise every time my eyes close, or is a forehead electrode mostly hearing eyes and muscle?
+- **What happens in the seven minutes?** Does the mind settle, wander, or drift towards sleep, and can one channel tell those apart?
+- **What does the research say?** What other people found when they recorded meditation, and how much of it can reach one electrode.
+- **How many sittings make a finding?** When a change stops being a coincidence and starts being a trend.
 
 <Cover>
-  <span slot="title">Two sittings are a start, not a finding</span>
+  <span slot="title">One electrode, one person, many sittings</span>
 
-  Most meditation studies use dozens of electrodes, groups of people and years of practice. This is one electrode, one person, and a practice measured in minutes a day. What it has that they don't is many sittings of the same person, in the same chair, with the same audio.
+  Most meditation studies use dozens of electrodes, groups of people and years of practice. This is the small version. What it has that they don't is the same person, in the same chair, with the same audio, day after day.
 </Cover>
-
-How many? A single day can sit far from a person's usual. Nine men were recorded once a month for a year, and in each man's most unusual session, alpha was typically 64% away from his yearly average ([Uudeberg et al., 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12322233/)). Comparing each meditation with the rest just before it, on the same day, cancels much of that. Even so, a trend will take dozens of sittings, maybe a hundred.
-
-So I keep sitting. Some things I'd like to try along the way:
-
-- **Mark the wandering.** Tap a button whenever I notice my mind has wandered, as Braboszcz and Delorme had people do, and compare the seconds before each tap with the seconds after.
-- **Separate muscle from brain.** Find out whether the rising beta is my forehead tensing.
-- **Compare with others.** Arnaud Delorme's lab has shared EEG from 98 people meditating and thinking, 20 of them practising Isha's Shoonya meditation, under an open licence ([ds003969](https://openneuro.org/datasets/ds003969)). The differences it found between meditators and others were mostly in gamma, above 60 Hz, beyond what my board records ([Braboszcz et al., 2017](https://doi.org/10.1371/journal.pone.0170647)), but its forehead channel is a ready reference for mine.
-- **Get real units.** Measure the board's gain with a signal of known size, so the numbers can be compared with other studies.
 
 If you meditate, or want to, the [timer](https://monkey.bkowshik.in/timer/) and the [setup guide](https://github.com/bkowshik/monkey-to-miracle/blob/main/docs/start-recording.md) are there to borrow. You don't need the EEG to start. The seven minutes are the point.
 
 <Kicker>Notes</Kicker>
 
-## How the figures were made
+## About the figure at the top
 
-- **Data.** Two sittings, on {facts.first} and {facts.last} 2026, recorded as described above. Chords-Web's 45 Hz low-pass and 50 Hz notch filters were on while recording.
-- **Windows.** The signal is cut into 4-second windows, one every second. A window that swings too far, mostly a blink or a movement, is dropped before any power is computed. The blocks are found from alpha itself: when it rises past 20% of power, my eyes have closed.
-- **Alpha over the sitting.** Power at 8–12 Hz as a share of 1–40 Hz, the median of each 15 seconds. The two days are lined up on the moment my eyes first closed.
-- **Spectra.** The average of each block's clean windows, in half-hertz bins, as a share of 1–40 Hz power. The two days are compared by the correlation of their eyes-closed rests before the meditation, over 1–30 Hz.
-- **Before, during, after.** Theta (4–8 Hz), alpha (8–12 Hz) and beta (12–30 Hz) as shares of 4–30 Hz power, in the eyes-closed rest before the meditation, each seventh of the meditation after its instructions, and the eyes-closed rest after it. Delta is left out: at the forehead it is mostly eye movement.
-- **Checks.** Alpha reactivity passes at 2× or more; the alpha centre must stay within 0.5 Hz of the median of all sittings; the eyes-closed stretch must be 706 seconds, give or take 5, with blinks at least 3 times as frequent with eyes open as closed.
-- **Code.** The project is in [bkowshik/monkey-to-miracle](https://github.com/bkowshik/monkey-to-miracle): the [timer](https://github.com/bkowshik/monkey-to-miracle/tree/main/timer), the [analysis script](https://github.com/bkowshik/monkey-to-miracle/blob/main/scripts/journey.py) and the notebooks. The spectra come from [analysis/monkey](https://github.com/bkowshik/bkowshik.github.io/tree/main/analysis/monkey) in this blog's repository. The raw recordings stay off GitHub; what is published is coarse and in relative units.
+- **Data.** My first two sittings, on {facts.first} and {facts.last} 2026, recorded as described above.
+- **Alpha.** Power at 8–12 Hz as a share of all power from 1 to 40 Hz, from 4-second windows, the median of each 15 seconds. The share cancels the board's unknown gain. The two days are lined up on the moment my eyes first closed.
+- **Code.** The project is in [bkowshik/monkey-to-miracle](https://github.com/bkowshik/monkey-to-miracle): the [timer](https://github.com/bkowshik/monkey-to-miracle/tree/main/timer), the [analysis script](https://github.com/bkowshik/monkey-to-miracle/blob/main/scripts/journey.py) and the notebooks. The raw recordings stay off GitHub; what is published is coarse and in relative units.
 
 Namaskaram Sadhguru 🙏

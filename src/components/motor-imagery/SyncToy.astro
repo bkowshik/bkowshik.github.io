@@ -141,13 +141,7 @@ const H = M.top + N * RH + 24 + SUM_H + 8;
       const j = (i * 7 + 3) % (i + 1);
       [offsets[i], offsets[j]] = [offsets[j], offsets[i]];
     }
-    // A little drift in each patch's pace once they fall out of step, so the sum wanders like real EEG.
-    const drift = offsets.map((_, i) => Math.sin(i * 2.3) * 0.08);
-
     let spread = 0;
-    let target = 0;
-    let phase = 0;
-    let last = performance.now();
     let frame = 0;
 
     const draw = () => {
@@ -156,15 +150,9 @@ const H = M.top + N * RH + 24 + SUM_H + 8;
         let d = "";
         for (let k = 0; k < POINTS; k++) {
           const x = LEFT + (k / (POINTS - 1)) * span;
-          const th =
-            (k / (POINTS - 1)) *
-              CYCLES *
-              2 *
-              Math.PI *
-              (1 + spread * drift[i]) -
-            phase +
-            spread * offsets[i];
-          const v = Math.sin(th);
+          const v = Math.sin(
+            (k / (POINTS - 1)) * CYCLES * 2 * Math.PI + spread * offsets[i]
+          );
           totals[k] += v;
           d += `${k ? "L" : "M"}${x.toFixed(1)},${(-v * rowAmp).toFixed(1)}`;
         }
@@ -183,51 +171,45 @@ const H = M.top + N * RH + 24 + SUM_H + 8;
         re += Math.cos(spread * o);
         im += Math.sin(spread * o);
       });
-      const amp = Math.hypot(re, im) / N;
-      readout.textContent = `${Math.round(amp * 100)}% as tall`;
+      readout.textContent = `${Math.round((Math.hypot(re, im) / N) * 100)}% as tall`;
     };
 
-    const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (!reduce) phase += dt * 2 * Math.PI * 0.6;
-      spread += (target - spread) * Math.min(1, dt * 4);
-      if (Math.abs(target - spread) < 0.002) spread = target;
-      if (
-        Number(slider.value) !== Math.round(spread * 100) / 100 &&
-        document.activeElement !== slider
-      ) {
-        slider.value = String(spread);
-        fillRange(slider);
-      }
+    const show = (v: number) => {
+      spread = v;
+      slider.value = String(v);
+      fillRange(slider);
       draw();
-      frame = requestAnimationFrame(loop);
+    };
+
+    // A preset moves the slider and the waves to it once, over half a second, and stops.
+    const moveTo = (to: number) => {
+      cancelAnimationFrame(frame);
+      const from = spread;
+      if (reduce || from === to) return show(to);
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 500);
+        const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        show(from + (to - from) * eased);
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
     };
 
     slider.addEventListener("input", () => {
-      target = spread = Number(slider.value);
+      cancelAnimationFrame(frame);
       presets.forEach(b => b.setAttribute("aria-pressed", "false"));
+      const v = Number(slider.value);
+      frame = requestAnimationFrame(() => show(v));
     });
     presets.forEach(b =>
       b.addEventListener("click", () => {
-        target = Number(b.dataset.preset);
         presets.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+        moveTo(Number(b.dataset.preset));
       })
     );
 
-    // Animate only while the figure is on screen.
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(frame);
-      if (e.isIntersecting) {
-        last = performance.now();
-        frame = requestAnimationFrame(loop);
-      }
-    });
-    io.observe(root);
     draw();
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(frame);
-    };
+    return () => cancelAnimationFrame(frame);
   });
 </script>

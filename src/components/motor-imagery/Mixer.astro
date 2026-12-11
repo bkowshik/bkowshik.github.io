@@ -99,7 +99,7 @@ const sources = SOURCES.map(s => ({
           <path class="trace c3" data-trace="0"></path>
           <path class="trace c4" data-trace="1"></path>
           <text x="40" y="14"
-            >the last 2 seconds, live; each scaled to its size at rest</text
+            >2 seconds of signal, each scaled to its size at rest</text
           >
         </svg>
         <div class="mx-bars" aria-live="polite">
@@ -151,13 +151,6 @@ const sources = SOURCES.map(s => ({
               data-eyes
             />
             <span class="ends"><span>open</span><span>closed</span></span>
-          </label>
-          <label class="mx-check">
-            <input type="checkbox" data-lap />
-            <span
-              >Subtract from each electrode the mean of its four nearest
-              neighbours</span
-            >
           </label>
         </div>
       </div>
@@ -350,15 +343,6 @@ const sources = SOURCES.map(s => ({
     font-variant-numeric: tabular-nums;
     color: var(--foreground);
   }
-  .mx-check {
-    display: flex !important;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .mx-check input {
-    margin-top: 0.2rem;
-    accent-color: var(--c-guess);
-  }
 </style>
 
 <script>
@@ -412,7 +396,6 @@ const sources = SOURCES.map(s => ({
     const canvas = root.querySelector("canvas")!;
     const skull = root.querySelector<HTMLInputElement>("[data-skull]")!;
     const eyes = root.querySelector<HTMLInputElement>("[data-eyes]")!;
-    const lap = root.querySelector<HTMLInputElement>("[data-lap]")!;
     const tasks = root.querySelectorAll<HTMLButtonElement>("[data-task]");
     const steps = root.querySelectorAll<HTMLButtonElement>("[data-step]");
     const bars = root.querySelectorAll<HTMLElement>("[data-bar]");
@@ -427,24 +410,62 @@ const sources = SOURCES.map(s => ({
       EYES.open + k.eyes * (EYES.closed - EYES.open);
     const model = (k: Knobs) => ({ ...k, eyes: eyesAmp(k) });
 
-    // The traces: live rhythms through the current gains, each scaled to its own size at rest.
+    // The traces: the same 2 seconds of each source every time, so a change shows only what the knobs did.
     const SF = 100;
-    const WINDOW = 2;
-    const buf = [new Float32Array(SF * WINDOW), new Float32Array(SF * WINDOW)];
-    let head = 0;
+    const LEN = SF * 2;
     const src = rhythms();
-    let amp = amplitudes(model(knobs));
-    let G = gains(model(knobs));
-    let restScale = [1, 1];
+    for (let i = 0; i < SF; i++) src.forEach(r => r.step(1 / SF)); // settle the envelopes first
+    const S = src.map(() => new Float32Array(LEN));
+    for (let t = 0; t < LEN; t++)
+      src.forEach((r, i) => (S[i][t] = r.step(1 / SF)));
+    const noise = Float32Array.from(
+      { length: LEN },
+      () => (Math.random() - 0.5) * 0.06
+    );
 
-    const recompute = () => {
-      const m = model(knobs);
-      G = gains(m);
+    const traceOf = (k: Knobs) => {
+      const m = model(k);
+      const G = gains(m);
+      const amp = amplitudes(m);
       const rest = amplitudes({ ...m, task: "rest" });
-      restScale = [C3, C4].map(
-        c => Math.sqrt(G[c].reduce((t, g, s) => t + (g * rest[s]) ** 2, 0)) || 1
-      );
+      return [C3, C4].map(c => {
+        const scale =
+          Math.sqrt(G[c].reduce((t, g, s) => t + (g * rest[s]) ** 2, 0)) || 1;
+        const out = new Float32Array(LEN);
+        for (let t = 0; t < LEN; t++) {
+          let v = noise[t];
+          for (let s = 0; s < S.length; s++) v += G[c][s] * amp[s] * S[s][t];
+          out[t] = v / scale;
+        }
+        return out;
+      });
     };
+    const drawTraces = (tr: Float32Array[]) =>
+      traces.forEach((p, k) => {
+        const mid = k === 0 ? 52 : 156;
+        let d = "";
+        for (let i = 0; i < LEN; i++)
+          d += `${i ? "L" : "M"}${(40 + (i / (LEN - 1)) * 515).toFixed(1)},${(mid - tr[k][i] * 26).toFixed(1)}`;
+        p.setAttribute("d", d);
+      });
+
+    // A change eases the traces from what they show to the new state over 400 ms, then stops.
+    let shown = traceOf(knobs);
+    let frame = 0;
+    const ease = (to: Float32Array[]) => {
+      cancelAnimationFrame(frame);
+      const from = shown.map(a => a.slice());
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = reduce ? 1 : Math.min(1, (now - start) / 400);
+        const e = 1 - (1 - t) ** 3;
+        shown = from.map((a, k) => a.map((v, i) => v + (to[k][i] - v) * e));
+        drawTraces(shown);
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    drawTraces(shown);
 
     const render = () => {
       const m = model(knobs);
@@ -472,7 +493,6 @@ const sources = SOURCES.map(s => ({
       );
       skull.value = String(knobs.skull);
       eyes.value = String(knobs.eyes);
-      lap.checked = knobs.laplacian;
       fillRange(skull);
       fillRange(eyes);
       note.innerHTML =
@@ -480,7 +500,7 @@ const sources = SOURCES.map(s => ({
           ? STEPS[step].note(read)
           : knobs.task === "rest"
             ? `At rest nothing changes. Pick a hand to imagine.`
-            : `Imagining the ${knobs.task} hand changes C3's power by <strong>${read.c3}</strong> and C4's by <strong>${read.c4}</strong>.`;
+            : `Imagining the ${knobs.task} hand changes C3's power by <strong>${read.c3}</strong> and C4's by <strong>${read.c4}</strong>${knobs.laplacian ? ", with the neighbours subtracted" : ""}.`;
       // Paint the change in power over the head, in the colour the calibration post gave the imagined hand.
       const colours = headColours(root);
       const pattern =
@@ -490,13 +510,13 @@ const sources = SOURCES.map(s => ({
           ? { ...colours, left: colours.right, right: colours.left }
           : colours;
       paint(canvas, 7, pattern, swapped);
-      recompute();
     };
 
     const set = (k: Partial<Knobs>, s: number | null) => {
       knobs = { ...knobs, ...k };
       step = s;
       render();
+      ease(traceOf(knobs));
     };
 
     steps.forEach((b, i) =>
@@ -513,57 +533,8 @@ const sources = SOURCES.map(s => ({
     eyes.addEventListener("input", () =>
       set({ eyes: Number(eyes.value) }, null)
     );
-    lap.addEventListener("change", () => set({ laplacian: lap.checked }, null));
-
-    let frame = 0;
-    let last = performance.now();
-    let carry = 0;
-    const loop = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      carry += dt * SF;
-      const target = amplitudes(model(knobs));
-      while (carry >= 1) {
-        carry -= 1;
-        // Amplitudes glide to their targets over a few hundred milliseconds, as a real rhythm does.
-        amp = amp.map((a, i) => a + (target[i] - a) * (1 / SF) * 4);
-        const s = src.map(r => r.step(1 / SF));
-        [C3, C4].forEach((c, k) => {
-          const v =
-            G[c].reduce((t, g, i) => t + g * amp[i] * s[i], 0) +
-            (Math.random() - 0.5) * 0.2;
-          buf[k][head] = v / restScale[k];
-        });
-        head = (head + 1) % buf[0].length;
-      }
-      traces.forEach((p, k) => {
-        const mid = k === 0 ? 52 : 156;
-        let d = "";
-        for (let i = 0; i < buf[k].length; i++) {
-          const v = buf[k][(head + i) % buf[k].length];
-          d += `${i ? "L" : "M"}${(40 + (i / (buf[k].length - 1)) * 515).toFixed(1)},${(mid - v * 26).toFixed(1)}`;
-        }
-        p.setAttribute("d", d);
-      });
-      frame = requestAnimationFrame(loop);
-    };
 
     render();
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(frame);
-      if (e.isIntersecting && !reduce) {
-        last = performance.now();
-        frame = requestAnimationFrame(loop);
-      }
-    });
-    io.observe(root);
-    if (reduce) {
-      // Fill the traces once instead of animating them.
-      carry = buf[0].length;
-      last = performance.now();
-      loop(performance.now());
-      cancelAnimationFrame(frame);
-    }
     const resize = new ResizeObserver(() => render());
     resize.observe(canvas.parentElement!);
     const theme = new MutationObserver(() => render());
@@ -572,7 +543,6 @@ const sources = SOURCES.map(s => ({
       attributeFilter: ["data-theme"],
     });
     return () => {
-      io.disconnect();
       resize.disconnect();
       theme.disconnect();
       cancelAnimationFrame(frame);

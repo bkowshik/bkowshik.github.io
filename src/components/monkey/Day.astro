@@ -1,0 +1,8 @@
+---
+import "./monkey.css";
+
+type Props = { d: 1 | 2 };
+const { d } = Astro.props;
+---
+
+<span class="calib-key" style={`--key: var(--mk-d${d})`}><slot /></span>

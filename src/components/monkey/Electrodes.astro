@@ -1,0 +1,57 @@
+---
+import Figure from "@/components/calibration/Figure.astro";
+import "./monkey.css";
+
+// A head from above, nose up, radius R. The mastoids sit just behind the ears.
+const R = 92;
+const cx = 130;
+const cy = 128;
+const spots = [
+  { id: "Fpz", x: cx, y: cy - R * 0.92, color: "#2f8f4e", wire: "Green", where: "mid-forehead", pin: "+ input" },
+  { id: "M1", x: cx - R * 0.98, y: cy + R * 0.22, color: "#e07b39", wire: "Orange", where: "the bony bump behind the left ear", pin: "− input" },
+  { id: "M2", x: cx + R * 0.98, y: cy + R * 0.22, color: "var(--background)", wire: "White", where: "behind the right ear", pin: "reference" },
+];
+const [fpz, m1] = spots;
+---
+
+<Figure id="electrodes">
+  <slot name="headline" slot="headline" />
+  <svg viewBox="0 0 640 260" role="img" aria-label="A head seen from above, nose up. A green electrode on the mid-forehead, Fpz; an orange one behind the left ear, M1; a white one behind the right ear, M2. The one channel recorded is Fpz minus M1.">
+    <path class="mk-head" d={`M${cx - 12},${cy - R + 2} L${cx},${cy - R - 16} L${cx + 12},${cy - R + 2}`} />
+    <ellipse class="mk-head" cx={cx - R - 2} cy={cy} rx="9" ry="20" />
+    <ellipse class="mk-head" cx={cx + R + 2} cy={cy} rx="9" ry="20" />
+    <circle class="mk-head" cx={cx} cy={cy} r={R} />
+    <path
+      d={`M${fpz.x},${fpz.y} Q${cx - R * 0.55},${cy - R * 0.35} ${m1.x},${m1.y}`}
+      fill="none"
+      stroke="var(--accent)"
+      stroke-width="2"
+      stroke-dasharray="5 4"
+    />
+    <text x={cx - R * 0.42} y={cy - R * 0.02} class="label-strong" text-anchor="middle">Channel 1</text>
+    {
+      spots.map(s => (
+        <g>
+          <circle cx={s.x} cy={s.y} r="9" fill={s.color} stroke="var(--foreground)" stroke-width="1.5" />
+          <text x={s.x} y={s.id === "Fpz" ? s.y + 26 : s.y + 26} text-anchor="middle" class="label-strong">
+            {s.id}
+          </text>
+        </g>
+      ))
+    }
+    {
+      spots.map((s, i) => (
+        <g transform={`translate(290, ${56 + i * 62})`}>
+          <circle cx="8" cy="0" r="8" fill={s.color} stroke="var(--foreground)" stroke-width="1.5" />
+          <text x="26" y="0" dy="0.32em" class="label-strong">
+            {s.id} · {s.pin}
+          </text>
+          <text x="26" y="20" dy="0.32em">
+            {s.wire} wire, {s.where}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+  <slot name="caption" slot="caption" />
+</Figure>

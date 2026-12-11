@@ -1,0 +1,140 @@
+---
+import Figure from "@/components/calibration/Figure.astro";
+import "./monkey.css";
+import { days, BANDS, type Band, pct, scale, line } from "./data";
+
+const W = 640;
+const H = 300;
+const M = { top: 24, right: 74, bottom: 48, left: 48 };
+const LABELS = ["Before", "1", "2", "3", "4", "5", "6", "7", "After"];
+const x = scale(0, LABELS.length - 1, M.left, W - M.right);
+
+const bands = (Object.keys(BANDS) as Band[]).map(band => {
+  const all = days.flatMap(d => d.state[band]);
+  const lo = Math.floor((Math.min(...all) - 0.02) / 0.05) * 0.05;
+  const hi = Math.ceil((Math.max(...all) + 0.02) / 0.05) * 0.05;
+  const y = scale(lo, hi, H - M.bottom, M.top);
+  const ticks: number[] = [];
+  for (let v = lo; v <= hi + 1e-9; v += 0.05) ticks.push(+v.toFixed(2));
+  // End labels, nudged apart when the two days finish close together.
+  const ends = days.map(d => ({ key: d.key, label: d.label, v: d.state[band].at(-1)!, y: y(d.state[band].at(-1)!) }));
+  const [a, b] = ends[0].y <= ends[1].y ? [ends[0], ends[1]] : [ends[1], ends[0]];
+  if (b.y - a.y < 16) {
+    const mid = (a.y + b.y) / 2;
+    a.y = mid - 8;
+    b.y = mid + 8;
+  }
+  return { band, y, ticks, ends };
+});
+---
+
+<Figure id="before-during-after" class="mk-shift-fig">
+  <slot name="headline" slot="headline" />
+  <div class="mk-shift" data-shift>
+    <div data-ask hidden>
+      <p class="mk-ask">
+        Alpha usually rises during meditation. Over my seven minutes, from the rest before to the rest after, did it…
+      </p>
+      <div class="mk-choices">
+        <button type="button" data-guess="rose">Rise</button>
+        <button type="button" data-guess="flat">Stay flat</button>
+        <button type="button" data-guess="fell">Fall</button>
+      </div>
+    </div>
+    <p class="mk-verdict" data-verdict aria-live="polite"></p>
+    <div class="mk-tabs mk-later" data-tabs hidden role="group" aria-label="Brain rhythm">
+      {
+        bands.map(({ band }) => (
+          <button type="button" data-tab={band} aria-pressed={band === "alpha" ? "true" : "false"}>
+            {BANDS[band].name}
+          </button>
+        ))
+      }
+    </div>
+    {
+      bands.map(({ band, y, ticks, ends }) => (
+        <div class="mk-band" data-band={band}>
+          <p class="mk-band-title" data-title>
+            {BANDS[band].name}, {BANDS[band].hz}: share of 4–30 Hz power
+          </p>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${BANDS[band].name} share before, during each minute of, and after the meditation. ${days.map(d => `${d.label}: ${pct(d.state[band][0])} before, ${pct(d.state[band].at(-1)!)} after`).join("; ")}.`}>
+            <rect class="mk-med" x={x(0.5)} y={M.top - 8} width={x(7.5) - x(0.5)} height={H - M.bottom - M.top + 8} />
+            <g class="grid">
+              {ticks.map(v => <line x1={M.left} x2={W - M.right} y1={y(v)} y2={y(v)} />)}
+            </g>
+            {ticks.map(v => (
+              <text x={M.left - 8} y={y(v)} dy="0.32em" text-anchor="end">
+                {pct(v)}
+              </text>
+            ))}
+            {LABELS.map((l, i) => (
+              <text x={x(i)} y={H - M.bottom + 20} text-anchor="middle" class={i === 0 || i === 8 ? "label-strong" : undefined}>
+                {l}
+              </text>
+            ))}
+            <text x={x(4)} y={H - 6} text-anchor="middle">minute of the meditation</text>
+            <g class="mk-later">
+              {days.map(d => (
+                <path class={`mk-day mk-${d.key}`} d={line(d.state[band].map((v, i) => [x(i), y(v)] as [number, number]))} />
+              ))}
+              {days.map(d => d.state[band].slice(1).map((v, i) => <circle class={`mk-${d.key}`} r="4" cx={x(i + 1)} cy={y(v)} />))}
+              {ends.map(e => (
+                <text class={`mk-${e.key}`} x={x(8) + 10} y={e.y} dy="0.32em">
+                  {e.label} {pct(e.v)}
+                </text>
+              ))}
+            </g>
+            {days.map(d => <circle class={`mk-${d.key}`} r="5" cx={x(0)} cy={y(d.state[band][0])} />)}
+          </svg>
+        </div>
+      ))
+    }
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<script>
+  import { onPage } from "@/components/calibration/client";
+  import { days, pct } from "./data";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-shift]");
+    if (!root) return;
+    const ask = root.querySelector<HTMLElement>("[data-ask]")!;
+    const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+    const tabs = root.querySelector<HTMLElement>("[data-tabs]")!;
+    const choices = root.querySelectorAll<HTMLButtonElement>("[data-guess]");
+    const tabButtons = root.querySelectorAll<HTMLButtonElement>("[data-tab]");
+
+    root.dataset.band = "alpha";
+    root.classList.add("mk-waiting");
+    ask.hidden = false;
+    tabs.hidden = false;
+    root.querySelectorAll<HTMLElement>("[data-title]").forEach(t => (t.hidden = true));
+
+    const moves = days.map(d => [d.state.alpha[0], d.state.alpha.at(-1)!]);
+    const actual = moves.every(([a, b]) => b < a - 0.02) ? "fell" : moves.every(([a, b]) => b > a + 0.02) ? "rose" : "flat";
+    const words = { rose: "rose", flat: "stayed flat", fell: "fell" } as const;
+
+    choices.forEach(btn =>
+      btn.addEventListener("click", () => {
+        const g = btn.dataset.guess as keyof typeof words;
+        choices.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        root.classList.remove("mk-waiting");
+        const told =
+          g === actual ? "You guessed right." : `You guessed it ${words[g]}.`;
+        verdict.textContent =
+          `${told} It ${words[actual]} on both days: ` +
+          days.map((d, i) => `${pct(moves[i][0])} to ${pct(moves[i][1])} on ${d.label}`).join(", ") +
+          ". Switch to theta and beta below.";
+      })
+    );
+
+    tabButtons.forEach(btn =>
+      btn.addEventListener("click", () => {
+        root.dataset.band = btn.dataset.tab;
+        tabButtons.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      })
+    );
+  });
+</script>

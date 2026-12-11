@@ -1,0 +1,251 @@
+---
+import Figure from "@/components/calibration/Figure.astro";
+import "./monkey.css";
+import { days, blocks, cues, END, X_MAX, INSTRUCTIONS, scale, line } from "./data";
+
+const W = 900;
+const H = 340;
+const M = { top: 44, right: 84, bottom: 40, left: 46 };
+const x = scale(0, X_MAX, M.left, W - M.right);
+const y = scale(0, 0.7, H - M.bottom, M.top);
+const yTicks = [0, 0.2, 0.4, 0.6];
+const minutes = Array.from({ length: 14 }, (_, m) => m);
+const ends = days.map(d => d.alpha[d.alpha.length - 1]);
+---
+
+<Figure wide reveal class="mk-replay" id="session">
+  <slot name="headline" slot="headline" />
+  <p class="mk-cue-now" data-cue aria-live="polite"></p>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-label="Alpha share through one 13 minute 46 second sitting, one line per day. It is under 10% with the eyes open, jumps to about 40 to 55% when the eyes close at one minute, dips when the eyes open briefly to start the meditation at three minutes, stays between about 25 and 60% through the meditation and the rest after it, and drops below 10% when the eyes open again."
+  >
+    <defs>
+      <pattern id="mk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line class="mk-hatch-line" x1="0" y1="0" x2="0" y2="6" />
+      </pattern>
+      <clipPath id="mk-replay-clip">
+        <rect data-clip x={M.left} y="0" width={W - M.left} height={H} />
+      </clipPath>
+    </defs>
+
+    {
+      blocks.map(b => (
+        <g>
+          {b.kind !== "open" && (
+            <rect
+              class={b.kind === "med" ? "mk-med" : "mk-closed"}
+              x={x(b.from)}
+              y={M.top - 10}
+              width={x(b.to) - x(b.from)}
+              height={H - M.bottom - M.top + 10}
+            />
+          )}
+          <text
+            x={(x(b.from) + x(b.to)) / 2}
+            y={M.top - 20}
+            text-anchor="middle"
+            class={b.kind === "med" ? "label-strong" : "mk-blk-minor"}
+          >
+            {b.label}
+          </text>
+        </g>
+      ))
+    }
+    <rect
+      class="mk-instr"
+      x={x(180)}
+      y={M.top - 10}
+      width={x(180 + INSTRUCTIONS) - x(180)}
+      height={H - M.bottom - M.top + 10}
+    />
+
+    <g class="grid">
+      {yTicks.map(v => <line x1={M.left} x2={x(END)} y1={y(v)} y2={y(v)} />)}
+    </g>
+    {
+      yTicks.map(v => (
+        <text x={M.left - 8} y={y(v)} dy="0.32em" text-anchor="end">
+          {Math.round(v * 100)}%
+        </text>
+      ))
+    }
+    {
+      minutes.map(m => (
+        <text x={x(m * 60)} y={H - M.bottom + 20} text-anchor="middle">
+          {m}
+        </text>
+      ))
+    }
+    <text x={x(END)} y={H - 4} text-anchor="end">minutes</text>
+    <text x={M.left + 6} y={y(0.66)} class="axis-title">Alpha share</text>
+
+    {cues.slice(1).map(c => <line class="mk-cue" x1={x(c.t)} x2={x(c.t)} y1={M.top - 10} y2={H - M.bottom} />)}
+
+    <g clip-path="url(#mk-replay-clip)">
+      {
+        days.map((d, i) => (
+          <path
+            class={`mk-day mk-${d.key} draw`}
+            style={`--i: ${i * 30}`}
+            pathLength="1"
+            d={line(d.alpha.map(p => [x(p.t), y(p.v)] as [number, number]))}
+          />
+        ))
+      }
+      {
+        days.map((d, i) => (
+          <text
+            class={`mk-${d.key}`}
+            x={x(ends[i].t) + 8}
+            y={y(ends[i].v) + (i === 0 ? -10 : 10)}
+            dy="0.32em"
+          >
+            {d.label}
+          </text>
+        ))
+      }
+    </g>
+
+    <g data-head visibility="hidden">
+      <line x1="0" x2="0" y1={M.top - 10} y2={H - M.bottom} stroke="var(--foreground)" stroke-width="1.5" />
+      {days.map(d => <circle class={`mk-${d.key}`} r="5" cx="0" cy="0" data-dot />)}
+    </g>
+    <rect
+      data-hit
+      x={M.left}
+      y={M.top - 10}
+      width={x(X_MAX) - M.left}
+      height={H - M.bottom - M.top + 10}
+      fill="transparent"
+    />
+  </svg>
+  <div class="mk-controls" data-controls hidden>
+    <button class="primary" type="button" data-play>▶ Play the sitting at 30×</button>
+    <label><input type="checkbox" data-voice checked /> <span data-voice-label>Speak the cues</span></label>
+    <span class="mk-readout" data-readout>Hover over the chart for a moment's numbers.</span>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<script>
+  import { onPage } from "@/components/calibration/client";
+  import { days, spoken, cues, blockAt, alphaAt, pct, mmss, END, X_MAX, scale } from "./data";
+
+  const W = 900;
+  const H = 340;
+  const M = { top: 44, right: 84, bottom: 40, left: 46 };
+  const x = scale(0, X_MAX, M.left, W - M.right);
+  const y = scale(0, 0.7, H - M.bottom, M.top);
+  const SPEED = 30;
+
+  onPage(() => {
+    const fig = document.querySelector<HTMLElement>(".mk-replay");
+    if (!fig) return;
+    const svg = fig.querySelector("svg")!;
+    const clip = fig.querySelector<SVGRectElement>("[data-clip]")!;
+    const head = fig.querySelector<SVGGElement>("[data-head]")!;
+    const dots = fig.querySelectorAll<SVGCircleElement>("[data-dot]");
+    const hit = fig.querySelector<SVGRectElement>("[data-hit]")!;
+    const play = fig.querySelector<HTMLButtonElement>("[data-play]")!;
+    const voice = fig.querySelector<HTMLInputElement>("[data-voice]")!;
+    const readout = fig.querySelector<HTMLElement>("[data-readout]")!;
+    const cueNow = fig.querySelector<HTMLElement>("[data-cue]")!;
+    fig.querySelector<HTMLElement>("[data-controls]")!.hidden = false;
+    if (!("speechSynthesis" in window)) voice.closest("label")!.hidden = true;
+
+    let raf = 0;
+    let playing = false;
+
+    const show = (t: number) => {
+      head.setAttribute("visibility", "visible");
+      head.setAttribute("transform", `translate(${x(t)},0)`);
+      days.forEach((d, i) => dots[i].setAttribute("cy", String(y(alphaAt(d, t)))));
+      readout.innerHTML =
+        `<b>${mmss(t)}</b> · ${blockAt(t)} · ` +
+        days.map(d => `${d.label} <b>${pct(alphaAt(d, t))}</b>`).join(" · ");
+    };
+
+    // Browsers speak only after the reader has touched the page; until then, say how to hear the cues.
+    const voiceLabel = fig.querySelector<HTMLElement>("[data-voice-label]")!;
+    const canSpeak = () => !("userActivation" in navigator) || navigator.userActivation.hasBeenActive;
+    const onTouch = () => (voiceLabel.textContent = "Speak the cues");
+
+    const say = (text: string) => {
+      cueNow.textContent = `“${text}”`;
+      if (!voice.checked) return;
+      if (!canSpeak()) voiceLabel.textContent = "Speak the cues (click anywhere to hear them)";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    };
+
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      playing = false;
+      play.textContent = "▶ Play the sitting at 30×";
+      clip.setAttribute("width", String(W - M.left));
+    };
+
+    const start = () => {
+      playing = true;
+      play.textContent = "■ Stop";
+      cueNow.textContent = "";
+      const t0 = performance.now();
+      let next = 0;
+      const frame = (now: number) => {
+        const t = Math.min(END, ((now - t0) / 1000) * SPEED);
+        clip.setAttribute("width", String(x(t) - M.left));
+        show(t);
+        while (next < cues.length && cues[next].t <= t) {
+          say(spoken[cues[next].t] ?? "Start the recording");
+          next++;
+        }
+        if (t < END) raf = requestAnimationFrame(frame);
+        else {
+          stop();
+          readout.textContent = "Played to the end. Hover over the chart for a moment's numbers.";
+        }
+      };
+      raf = requestAnimationFrame(frame);
+    };
+
+    play.addEventListener("click", () => (playing ? stop() : start()));
+
+    const onMove = (e: PointerEvent) => {
+      if (playing) return;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+      show(Math.max(0, Math.min(END, x.invert(p.x))));
+    };
+    const onLeave = () => {
+      if (!playing) head.setAttribute("visibility", "hidden");
+    };
+    hit.addEventListener("pointermove", onMove);
+    hit.addEventListener("pointerleave", onLeave);
+    document.addEventListener("pointerdown", onTouch, { once: true });
+    document.addEventListener("keydown", onTouch, { once: true });
+
+    // The sitting plays once on its own, as soon as most of it is on screen, unless the
+    // reader asked for less motion or has already pressed play.
+    let seen = false;
+    const io = new IntersectionObserver(
+      entries => {
+        if (seen || !entries.some(e => e.isIntersecting)) return;
+        seen = true;
+        io.disconnect();
+        if (!playing && !matchMedia("(prefers-reduced-motion: reduce)").matches) start();
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(svg);
+    play.addEventListener("click", () => (seen = true), { once: true });
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener("pointerdown", onTouch);
+      document.removeEventListener("keydown", onTouch);
+      stop();
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+    };
+  });
+</script>

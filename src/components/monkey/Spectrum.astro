@@ -1,0 +1,143 @@
+---
+import Figure from "@/components/calibration/Figure.astro";
+import "./monkey.css";
+import { spectrum, SPECTRUM_BLOCKS, scale, line, days } from "./data";
+
+const W = 640;
+const H = 300;
+const M = { top: 28, right: 74, bottom: 46, left: 44 };
+const F0 = 3;
+const F1 = 30;
+const Y1 = 0.14;
+const x = scale(F0, F1, M.left, W - M.right);
+const y = scale(0, Y1, H - M.bottom, M.top);
+const START = "open/pre";
+
+/** A day's spectrum in one block as a path, each 0.5 Hz bin drawn at its centre and clipped to the top. */
+const path = (share: number[]) =>
+  line(
+    spectrum.hz
+      .map((f, i) => [f + spectrum.bin / 2, share[i]] as [number, number])
+      .filter(([f]) => f >= F0 && f <= F1)
+      .map(([f, v]) => [x(f), y(Math.min(v, Y1))] as [number, number])
+  );
+
+const paths = Object.fromEntries(
+  SPECTRUM_BLOCKS.map(b => [b.key, spectrum.days.map(d => path(d.blocks[b.key].share))])
+);
+const bands = [
+  { from: 4, to: 8, label: "theta" },
+  { from: 8, to: 12, label: "alpha" },
+  { from: 12, to: 30, label: "beta" },
+];
+---
+
+<Figure id="spectrum" class="mk-spectrum-fig">
+  <slot name="headline" slot="headline" />
+  <div class="mk-tabs" data-spectrum-tabs hidden role="group" aria-label="Part of the sitting">
+    {
+      SPECTRUM_BLOCKS.map(b => (
+        <button type="button" data-block={b.key} aria-pressed={b.key === START ? "true" : "false"}>
+          {b.label}
+        </button>
+      ))
+    }
+  </div>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-label="Power spectrum at the forehead, one line per day. With eyes open the spectrum falls smoothly with frequency; with eyes closed a tall bump rises between 8 and 12 Hz, peaking near 10 Hz, and the two days' lines nearly overlap."
+    data-spectrum
+    data-paths={JSON.stringify(paths)}
+  >
+    {
+      bands.map(b => (
+        <g>
+          <rect
+            class={b.label === "alpha" ? "mk-med" : undefined}
+            fill={b.label === "alpha" ? undefined : "transparent"}
+            x={x(b.from)}
+            y={M.top - 8}
+            width={x(b.to) - x(b.from)}
+            height={H - M.bottom - M.top + 8}
+          />
+          <line class="mk-cue" x1={x(b.from)} x2={x(b.from)} y1={M.top - 8} y2={H - M.bottom} />
+          <text
+            x={(x(b.from) + x(Math.min(b.to, 16))) / 2}
+            y={M.top - 14}
+            text-anchor="middle"
+            class={b.label === "alpha" ? "label-strong" : undefined}
+          >
+            {b.label}
+          </text>
+        </g>
+      ))
+    }
+    <g class="grid">
+      {[0, 0.05, 0.1].map(v => <line x1={M.left} x2={W - M.right} y1={y(v)} y2={y(v)} />)}
+    </g>
+    {
+      [0, 0.05, 0.1].map(v => (
+        <text x={M.left - 8} y={y(v)} dy="0.32em" text-anchor="end">
+          {Math.round(v * 100)}%
+        </text>
+      ))
+    }
+    {
+      [5, 10, 15, 20, 25, 30].map(f => (
+        <text x={x(f)} y={H - M.bottom + 20} text-anchor="middle">
+          {f}
+        </text>
+      ))
+    }
+    <text x={W - M.right} y={H - 6} text-anchor="end">cycles a second (Hz)</text>
+    {
+      days.map((d, i) => (
+        <path class={`mk-day mk-${d.key} mk-morph`} d={paths[START][i]} data-day={i} />
+      ))
+    }
+    {
+      days.map((d, i) => (
+        <text class={`mk-${d.key}`} x={W - M.right + 8} y={y(0.03) + i * 18} dy="0.32em">
+          {d.label}
+        </text>
+      ))
+    }
+  </svg>
+  <p class="mk-readout mk-spectrum-note" data-spectrum-note hidden>
+    Share of power in the alpha band: <b data-alpha></b>.
+  </p>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<script>
+  import { onPage } from "@/components/calibration/client";
+  import { spectrum, days, pct } from "./data";
+
+  onPage(() => {
+    const fig = document.querySelector<HTMLElement>("#spectrum");
+    if (!fig) return;
+    const svg = fig.querySelector<SVGSVGElement>("[data-spectrum]")!;
+    const paths = JSON.parse(svg.dataset.paths!) as Record<string, string[]>;
+    const lines = fig.querySelectorAll<SVGPathElement>("[data-day]");
+    const buttons = fig.querySelectorAll<HTMLButtonElement>("[data-block]");
+    const alpha = fig.querySelector<HTMLElement>("[data-alpha]")!;
+    fig.querySelector<HTMLElement>("[data-spectrum-tabs]")!.hidden = false;
+    fig.querySelector<HTMLElement>("[data-spectrum-note]")!.hidden = false;
+
+    const alphaShare = (key: string, i: number) =>
+      spectrum.hz.reduce(
+        (s, f, j) => (f >= 8 && f < 12 ? s + spectrum.days[i].blocks[key].share[j] : s),
+        0
+      );
+
+    const show = (key: string) => {
+      lines.forEach((l, i) => l.setAttribute("d", paths[key][i]));
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.block === key)));
+      alpha.textContent = days.map((d, i) => `${pct(alphaShare(key, i))} on ${d.label}`).join(" and ");
+    };
+
+    buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.block!)));
+    show("open/pre");
+  });
+</script>

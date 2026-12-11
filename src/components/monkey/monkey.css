@@ -1,0 +1,418 @@
+/* Monkey to Miracle: the calibration essay's paper theme, with one colour per
+   day of recording and one per brain rhythm. */
+
+:root,
+[data-theme="light"] {
+  --mk-d1: #2f6fb0;
+  --mk-d2: #c2552b;
+  --mk-closed: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --mk-med: color-mix(in srgb, var(--accent) 13%, transparent);
+  --mk-yes: #2f855a;
+  --mk-no: #c2552b;
+  --mk-open: #9a6b12;
+}
+
+[data-theme="dark"] {
+  --mk-d1: #7fb0ea;
+  --mk-d2: #ee8a5c;
+  --mk-closed: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --mk-med: color-mix(in srgb, var(--accent) 16%, transparent);
+  --mk-yes: #6cc79a;
+  --mk-no: #ee8a5c;
+  --mk-open: #e0b45a;
+}
+
+.calib .mk-day {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.calib .mk-d1 { stroke: var(--mk-d1); }
+.calib .mk-d2 { stroke: var(--mk-d2); }
+.calib circle.mk-d1 { fill: var(--mk-d1); stroke: var(--background); stroke-width: 2; }
+.calib circle.mk-d2 { fill: var(--mk-d2); stroke: var(--background); stroke-width: 2; }
+.calib text.mk-d1 { fill: var(--mk-d1); stroke: var(--background); stroke-width: 4px; font-weight: 700; }
+.calib text.mk-d2 { fill: var(--mk-d2); stroke: var(--background); stroke-width: 4px; font-weight: 700; }
+
+.calib .mk-closed { fill: var(--mk-closed); }
+.calib .mk-med { fill: var(--mk-med); }
+.calib .mk-instr { fill: url(#mk-hatch); }
+.calib .mk-hatch-line { stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1.2; }
+
+.calib .mk-cue {
+  stroke: var(--foreground);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+  opacity: 0.6;
+}
+
+.calib .mk-head {
+  fill: var(--background);
+  stroke: var(--foreground);
+  stroke-width: 1.5;
+}
+
+/* Controls under a figure: a row of pill buttons and a live readout. */
+.mk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.9rem;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  color: var(--foreground);
+}
+
+.mk-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.mk-controls input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+.mk-readout {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.mk-readout b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.mk-cue-now {
+  min-height: 2.4rem;
+  margin: 0 0 0.4rem;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: 1.35rem;
+  font-style: italic;
+  text-align: center;
+  color: var(--foreground);
+}
+
+.mk-cue-now:empty::before {
+  content: "\00a0";
+}
+
+/* The prediction, then the band tabs it unlocks. */
+.mk-ask {
+  margin: 0 0 0.9rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+
+.mk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.calib .mk-choices button[aria-pressed="true"],
+.calib .mk-tabs button[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.mk-verdict {
+  margin: 0 0 1rem;
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+
+.mk-verdict:empty {
+  display: none;
+}
+
+.mk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.calib .mk-tabs button {
+  white-space: nowrap;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* Only the chosen band's chart shows; without a script all three stack. */
+.mk-shift[data-band] .mk-band {
+  display: none;
+}
+
+.mk-shift[data-band="alpha"] .mk-band[data-band="alpha"],
+.mk-shift[data-band="theta"] .mk-band[data-band="theta"],
+.mk-shift[data-band="beta"] .mk-band[data-band="beta"] {
+  display: block;
+}
+
+.mk-shift.mk-waiting .mk-later {
+  visibility: hidden;
+}
+
+.mk-band-title {
+  margin: 0.5rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* The spectrum's lines glide between blocks where the browser can animate a path. */
+@media (prefers-reduced-motion: no-preference) {
+  .calib .mk-morph {
+    transition: d 600ms cubic-bezier(0.3, 0.6, 0.2, 1);
+  }
+}
+
+.mk-spectrum-note {
+  margin: 0.6rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+}
+
+/* The research scorecard. */
+.mk-score {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.mk-score li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+
+.mk-score li:first-child {
+  border-top: 0;
+}
+
+.mk-score .mk-saw {
+  color: var(--foreground);
+}
+
+.mk-score .mk-says {
+  grid-column: 2;
+  color: var(--muted-foreground);
+}
+
+.mk-score a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mk-chip {
+  grid-row: span 2;
+  align-self: start;
+  justify-self: start;
+  padding: 0.1rem 0.6rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mk-chip-yes { color: var(--mk-yes); }
+.mk-chip-no { color: var(--mk-no); }
+.mk-chip-open { color: var(--mk-open); }
+.mk-chip-none { color: var(--muted-foreground); }
+
+@media (max-width: 640px) {
+  .mk-score li {
+    grid-template-columns: 1fr;
+  }
+
+  .mk-chip {
+    grid-row: auto;
+  }
+
+  .mk-score .mk-says {
+    grid-column: 1;
+  }
+
+  .mk-readout {
+    margin-left: 0;
+  }
+
+  /* On a phone the hero's text is scaled down: larger type, and only the
+     meditation's label above the shading. */
+  .calib.mk-replay {
+    --fs: 22px;
+  }
+
+  .mk-replay .mk-blk-minor {
+    display: none;
+  }
+}
+
+/* ---------- The mental health bloom ---------- */
+
+:root,
+[data-theme="light"] {
+  --mk-emotional: #c9822a;
+  --mk-psychological: #5b4fc9;
+  --mk-social: #2f855a;
+}
+
+[data-theme="dark"] {
+  --mk-emotional: #f0a84a;
+  --mk-psychological: #a99cff;
+  --mk-social: #6cc79a;
+}
+
+.mk-g-emotional { --g: var(--mk-emotional); }
+.mk-g-psychological { --g: var(--mk-psychological); }
+.mk-g-social { --g: var(--mk-social); }
+
+.calib .mk-bloom svg {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.calib .mk-ring,
+.calib .mk-petal {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 250ms ease;
+}
+
+.calib .mk-ring-shape {
+  fill: var(--g);
+  opacity: 0.9;
+}
+
+.calib .mk-petal-shape {
+  fill: color-mix(in srgb, var(--g) 55%, var(--background));
+  stroke: var(--g);
+  stroke-width: 1;
+}
+
+.calib .mk-petal.is-on .mk-petal-shape,
+.calib .mk-petal:focus-visible .mk-petal-shape {
+  fill: var(--g);
+}
+
+.calib .mk-ring:focus-visible .mk-ring-shape,
+.calib .mk-petal:focus-visible .mk-petal-shape {
+  stroke: var(--foreground);
+  stroke-width: 2;
+}
+
+.calib .mk-bloom.has-focus .mk-petal:not(.is-on),
+.calib .mk-bloom.has-focus .mk-ring:not(.is-on) {
+  opacity: 0.35;
+}
+
+.calib svg text.mk-ring-label {
+  fill: var(--background);
+  stroke: none;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: calc(var(--fs) * 0.85);
+}
+
+.calib svg text.mk-petal-label {
+  fill: var(--foreground);
+}
+
+.calib .mk-core {
+  fill: var(--background);
+  stroke: var(--foreground);
+  stroke-width: 1.5;
+}
+
+.calib svg text.mk-core-label {
+  fill: var(--foreground);
+  stroke: none;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: calc(var(--fs) * 1.75);
+}
+
+.mk-bloom-detail {
+  min-height: 3.2rem;
+  max-width: 36rem;
+  margin: 0.4rem auto 0;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--foreground);
+}
+
+.mk-bloom-hint {
+  color: var(--muted-foreground);
+}
+
+.mk-chip-g {
+  display: inline-block;
+  margin-right: 0.3rem;
+  padding: 0 0.55rem;
+  border: 1.5px solid var(--g);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--g);
+}
+
+/* The bloom opens when the page loads: the core, then the ring, then each petal in turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .calib .mk-ring-shape,
+  .calib .mk-petal-shape {
+    transform-box: view-box;
+    transform-origin: 380px 256px;
+    animation: mk-open 900ms cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+
+  .calib .mk-ring-shape {
+    animation-delay: calc(150ms + var(--i) * 90ms);
+  }
+
+  .calib .mk-petal-shape {
+    animation-delay: calc(450ms + var(--i) * 70ms);
+  }
+
+  .calib .mk-ring-label,
+  .calib .mk-petal-label {
+    animation: mk-fade 600ms ease both;
+    animation-delay: calc(900ms + var(--i) * 70ms);
+  }
+}
+
+@keyframes mk-open {
+  from {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes mk-fade {
+  from {
+    opacity: 0;
+  }
+}

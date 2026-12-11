@@ -1,0 +1,148 @@
+---
+import Figure from "@/components/calibration/Figure.astro";
+import "./monkey.css";
+import { FACETS, GROUPS, type Group } from "./wellbeing";
+
+// A bloom: mental health at the centre, its three kinds of well-being around it,
+// and their fourteen facets as petals. Angles run clockwise from the top.
+const W = 760;
+const H = 520;
+const cx = W / 2;
+const cy = 256;
+const R = { core: 62, ring0: 70, ring1: 112, petal0: 118, petal1: 196, label: 210 };
+const STEP = 360 / FACETS.length;
+const GAP = 1.4;
+
+const rad = (deg: number) => ((deg - 90) * Math.PI) / 180;
+const at = (r: number, deg: number) => [cx + r * Math.cos(rad(deg)), cy + r * Math.sin(rad(deg))];
+const f = (n: number) => n.toFixed(1);
+
+/** An annular sector between radii r0 and r1, from angle a0 to a1. */
+const sector = (r0: number, r1: number, a0: number, a1: number) => {
+  const large = a1 - a0 > 180 ? 1 : 0;
+  const [x0, y0] = at(r1, a0);
+  const [x1, y1] = at(r1, a1);
+  const [x2, y2] = at(r0, a1);
+  const [x3, y3] = at(r0, a0);
+  return `M${f(x0)},${f(y0)} A${r1},${r1} 0 ${large} 1 ${f(x1)},${f(y1)} L${f(x2)},${f(y2)} A${r0},${r0} 0 ${large} 0 ${f(x3)},${f(y3)} Z`;
+};
+
+/** An arc for text to run along, drawn so the text reads left to right at the top or the bottom. */
+const textArc = (r: number, a0: number, a1: number) => {
+  const mid = (a0 + a1) / 2;
+  const bottom = mid > 90 && mid < 270;
+  const [s, e] = bottom ? [a1, a0] : [a0, a1];
+  const [x0, y0] = at(r, s);
+  const [x1, y1] = at(r, e);
+  const large = a1 - a0 > 180 ? 1 : 0;
+  return `M${f(x0)},${f(y0)} A${r},${r} 0 ${large} ${bottom ? 0 : 1} ${f(x1)},${f(y1)}`;
+};
+
+const petals = FACETS.map((facet, i) => {
+  const a0 = i * STEP + GAP / 2;
+  const a1 = (i + 1) * STEP - GAP / 2;
+  const mid = (a0 + a1) / 2;
+  const [lx, ly] = at(R.label, mid);
+  const anchor = Math.abs(lx - cx) < 24 ? "middle" : lx > cx ? "start" : "end";
+  return { ...facet, i, d: sector(R.petal0, R.petal1, a0, a1), lx, ly, anchor };
+});
+
+const groups = (Object.keys(GROUPS) as Group[]).map(g => {
+  const idx = FACETS.flatMap((x, i) => (x.group === g ? [i] : []));
+  const a0 = idx[0] * STEP + GAP / 2;
+  const a1 = (idx[idx.length - 1] + 1) * STEP - GAP / 2;
+  return { key: g, ...GROUPS[g], d: sector(R.ring0, R.ring1, a0, a1), arc: textArc((R.ring0 + R.ring1) / 2, a0, a1) };
+});
+const short: Record<Group, string> = { emotional: "Emotional", psychological: "Psychological", social: "Social" };
+---
+
+<Figure class="calib-hero mk-bloom-fig" id="mental-health">
+  <slot name="headline" slot="headline" />
+  <div class="mk-bloom" data-bloom>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`Mental health at the centre of a flower. Around it, three kinds of well-being: ${groups.map(g => `${g.name.toLowerCase()} (${g.plain.toLowerCase()})`).join(", ")}. Around those, fourteen petals: ${FACETS.map(x => x.label.toLowerCase()).join(", ")}.`}
+    >
+      <defs>
+        {groups.map(g => <path id={`mk-arc-${g.key}`} d={g.arc} fill="none" />)}
+      </defs>
+      {
+        groups.map((g, i) => (
+          <g class={`mk-ring mk-g-${g.key}`} data-group={g.key} style={`--i: ${i}`} tabindex="0">
+            <path class="mk-ring-shape" d={g.d} />
+            <text class="mk-ring-label" dy="0.35em">
+              <textPath href={`#mk-arc-${g.key}`} startOffset="50%" text-anchor="middle">
+                {short[g.key]}
+              </textPath>
+            </text>
+          </g>
+        ))
+      }
+      {
+        petals.map(p => (
+          <g class={`mk-petal mk-g-${p.group}`} data-facet={p.i} style={`--i: ${p.i}`} tabindex="0">
+            <path class="mk-petal-shape" d={p.d} />
+            <text class="mk-petal-label" x={f(p.lx)} y={f(p.ly)} dy="0.35em" text-anchor={p.anchor}>
+              {p.label}
+            </text>
+          </g>
+        ))
+      }
+      <circle class="mk-core" cx={cx} cy={cy} r={R.core} />
+      <text class="mk-core-label" x={cx} y={cy - 9} text-anchor="middle">Mental</text>
+      <text class="mk-core-label" x={cx} y={cy + 17} text-anchor="middle">health</text>
+    </svg>
+    <p class="mk-bloom-detail" data-detail aria-live="polite">
+      <span data-default>
+        Feeling good, and functioning well, in yourself and with others.
+        <span class="mk-bloom-hint">Hover over or tap a petal.</span>
+      </span>
+    </p>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<script>
+  import { onPage } from "@/components/calibration/client";
+  import { FACETS, GROUPS, type Group } from "./wellbeing";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-bloom]");
+    if (!root) return;
+    const detail = root.querySelector<HTMLElement>("[data-detail]")!;
+    const fallback = detail.innerHTML;
+    const items = root.querySelectorAll<SVGGElement>("[data-facet], [data-group]");
+
+    const describe = (el: SVGGElement) => {
+      if (el.dataset.facet !== undefined) {
+        const x = FACETS[Number(el.dataset.facet)];
+        const g = GROUPS[x.group];
+        return `<span class="mk-chip-g mk-g-${x.group}">${g.name}</span> <b>${x.name}.</b> ${x.plain}`;
+      }
+      const key = el.dataset.group as Group;
+      const g = GROUPS[key];
+      const n = FACETS.filter(x => x.group === key).length;
+      return `<span class="mk-chip-g mk-g-${key}">${g.name}</span> <b>${g.plain}.</b> ${n} facets, after ${g.source}.`;
+    };
+
+    const focus = (el: SVGGElement | null) => {
+      items.forEach(i => i.classList.toggle("is-on", i === el));
+      const group = el?.dataset.group;
+      if (group) root.querySelectorAll(`.mk-petal.mk-g-${group}`).forEach(p => p.classList.add("is-on"));
+      root.classList.toggle("has-focus", !!el);
+      detail.innerHTML = el ? describe(el) : fallback;
+    };
+
+    let pinned: SVGGElement | null = null;
+    items.forEach(el => {
+      el.addEventListener("pointerenter", () => focus(el));
+      el.addEventListener("focus", () => focus(el));
+      el.addEventListener("click", () => {
+        pinned = pinned === el ? null : el;
+        focus(pinned);
+      });
+    });
+    root.querySelector("svg")!.addEventListener("pointerleave", () => focus(pinned));
+  });
+</script>

@@ -13,7 +13,7 @@ const minutes = Array.from({ length: 14 }, (_, m) => m);
 const ends = days.map(d => d.alpha[d.alpha.length - 1]);
 ---
 
-<Figure wide reveal class="calib-hero mk-replay" id="session">
+<Figure wide reveal class="mk-replay" id="session">
   <slot name="headline" slot="headline" />
   <p class="mk-cue-now" data-cue aria-live="polite"></p>
   <svg
@@ -225,10 +225,23 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
     document.addEventListener("pointerdown", onTouch, { once: true });
     document.addEventListener("keydown", onTouch, { once: true });
 
-    // The sitting plays as soon as the page opens, unless the reader asked for less motion.
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) start();
+    // The sitting plays once on its own, as soon as most of it is on screen, unless the
+    // reader asked for less motion or has already pressed play.
+    let seen = false;
+    const io = new IntersectionObserver(
+      entries => {
+        if (seen || !entries.some(e => e.isIntersecting)) return;
+        seen = true;
+        io.disconnect();
+        if (!playing && !matchMedia("(prefers-reduced-motion: reduce)").matches) start();
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(svg);
+    play.addEventListener("click", () => (seen = true), { once: true });
 
     return () => {
+      io.disconnect();
       document.removeEventListener("pointerdown", onTouch);
       document.removeEventListener("keydown", onTouch);
       stop();

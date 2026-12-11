@@ -1,6 +1,6 @@
 ---
-title: "Monkey to Miracle: recording my brain while I meditate"
-description: "Seven minutes of guided meditation, one EEG electrode on my forehead, and a recording every sitting. What the project is, and why I started it."
+title: "Mental health is worth a few minutes a day"
+description: "Why I sit for seven minutes of meditation every day, why I record my brain while I do, and why I am sharing every sitting. The first post of Monkey to Miracle."
 pubDatetime: 2026-12-11T00:00:00+05:30
 draft: true
 ---
@@ -8,95 +8,81 @@ draft: true
 import Defs from "@/components/calibration/Defs.astro";
 import Kicker from "@/components/calibration/Kicker.astro";
 import Cover from "@/components/calibration/Cover.astro";
-import SessionReplay from "@/components/monkey/SessionReplay.astro";
+import MindBloom from "@/components/monkey/MindBloom.astro";
 import Electrodes from "@/components/monkey/Electrodes.astro";
-import Day from "@/components/monkey/Day.astro";
-import { facts } from "@/components/monkey/data";
 
 <Defs />
 
-<SessionReplay>
-  <span slot="caption">One sitting, 13 minutes 46 seconds, played thirty times faster with the timer's spoken cues. The lines are my first two sittings, <Day d={1}>{facts.first}</Day> and <Day d={2}>{facts.last}</Day>, recorded from one electrode on my forehead. Up is alpha, a brain rhythm that grows when the eyes close. Grey shading is eyes closed; the violet band is the meditation, and its hatched start the app's spoken instructions.</span>
-</SessionReplay>
+<MindBloom>
+  <span slot="headline">What mental health is made of</span>
+  <span slot="caption">Three kinds of well-being and fourteen facets, from the sociologist Corey Keyes's model of a flourishing life ([Keyes, 2002](https://doi.org/10.2307/3090197)) and the short questionnaire built on it ([Lamers et al., 2011](https://doi.org/10.1002/jclp.20741)). Emotional well-being is feeling good; psychological and social well-being are functioning well, in yourself and with others.</span>
+</MindBloom>
 
-The first rhythm anyone saw in a human brain was the one that appears when you close your eyes. Hans Berger, a German psychiatrist, made the first recording of a human brain's electrical activity in 1924, and in 1929 he described its most prominent wave and called it alpha ([Berger, 1929](https://doi.org/10.1007/BF01797193)). He had set out looking for something stranger: as a young soldier he was thrown from his horse into the path of artillery, and his sister, far away, sensed the danger the same day. That convinced him that thought could travel, and he wanted to find the energy that carried it ([Millett, 2001](https://doi.org/10.1353/pbm.2001.0070)). What he found was quieter. Five years later, two physiologists in Cambridge showed the rhythm came with the eyes closed and vanished when they opened, and named it after him: the Berger rhythm ([Adrian & Matthews, 1934](https://doi.org/10.1093/brain/57.4.355)).
+<p class="calib-dek">We look after our bodies every day. I believe the mind deserves a few minutes too.</p>
 
-A century on, it is the rhythm I watch for on a small board taped to my own forehead.
+Mental health is easy to think of as the absence of something: no anxiety, no depression, no diagnosis. The World Health Organization has argued the opposite since its founding. Its constitution of 1946 defines health as a state of complete physical, mental and social well-being, "and not merely the absence of disease or infirmity" ([WHO](https://www.who.int/about/governance/constitution)). Today it describes mental health as a state that lets you cope with the stresses of life, realise your abilities, learn and work well, and contribute to your community, and that it sits on a continuum that each person experiences differently ([WHO](https://www.who.int/news-room/fact-sheets/detail/mental-health-strengthening-our-response)).
 
-I meditated long before I worked with EEG, and felt what it did for me before I could measure anything. Now I work on brain-computer interfaces, so I am putting the two together. I sit for a seven-minute guided meditation, the board records before, during and after, and I keep every recording.
+Keyes went further. He found that mental illness and mental health are two different scales, not two ends of one. Someone can have no disorder at all and still be **languishing**: going through the motions, life flat and hollow. Someone else can live with an illness and still find purpose and warmth. At the other end from languishing is **flourishing**, feeling good and functioning well nearly every day ([Keyes, 2005](https://doi.org/10.1037/0022-006X.73.3.539); [Westerhof & Keyes, 2010](https://doi.org/10.1007/s10804-009-9082-y)). The flower above is what flourishing is made of.
 
-The project is called **Monkey to Miracle**, and it lives at [monkey.bkowshik.in](https://monkey.bkowshik.in/). This post is what it is and why I started it. What the recordings show comes in the posts after it.
-
-<Kicker>The name</Kicker>
-
-## From monkey mind to miracle mind
-
-*Monkey mind* is an old name for the restless mind, and an old image. In one of the Buddha's discourses, the mind, by day and by night, is compared to a monkey moving through a forest: it grabs one branch, lets go, and grabs another ([SN 12.61](https://www.accesstoinsight.org/tipitaka/sn/sn12/sn12.061.than.html)). Chinese has carried the image for centuries as 心猿, the mind-monkey ([Carr, 1993](https://doi.org/10.1093/ijl/6.3.149)). Anyone who has tried to sit still for a minute has met the monkey.
-
-The meditation I do is the seven-minute one in [Miracle of Mind](https://isha.sadhguru.org/global/en/miracle-of-mind), a free app from Sadhguru and Isha Foundation. Sadhguru launched it on Mahashivratri night in February 2025, and Isha reports it passed a million downloads within 15 hours ([Isha](https://isha.sadhguru.org/en/blog/article/miracle-of-mind-app-mental-wellbeing)). The app has a phrase for the practice: *from monkey mind to miracle mind*. The same mind, once it stops running on its own, is the miracle.
-
-That is the direction a sitting is meant to take, and the project's name.
+It isn't a promise of constant happiness. Psychiatrists who proposed a new definition point out that people in good mental health are often sad or angry when life calls for it; what matters is being able to feel, express and steady those emotions, and bend without breaking ([Galderisi et al., 2015](https://doi.org/10.1002/wps.20231)).
 
 <Kicker>Why</Kicker>
 
-## Four reasons to sit with a sensor on
+## A few minutes for the mind, every day
 
-**To meditate regularly.** A habit is easier to keep when something is counting. The [Journey](https://monkey.bkowshik.in/journey/) page draws a calendar with a square for every day, filled in when I sit. An empty square is a small, honest nudge.
+Most of us would agree with all fourteen petals, and spend almost no time on any of them on purpose. The mind gets what is left over.
 
-**To build my own dataset.** Most EEG studies of meditation record many people, once each. This records one person, many times: the same chair, the same audio, the same three spots on the head. There is a precedent for that design. John Chuang recorded himself every day for a year on a single-channel forehead headset, and his brain's resting rhythms stayed recognisably his from the first day to the last ([Chuang, 2021](https://doi.org/10.1109/EMBC46164.2021.9630280)). I want to learn what a dataset like that can show, and, as honestly, what it can't.
+I meditated long before I worked with brains, and felt what it did for me before I could measure anything. That is the belief this project starts from: **mental health is worth a few minutes a day**, the way physical health is worth a walk. Not an hour, not a retreat. A few minutes, every day, that anyone can find. I don't expect seven minutes to reach all fourteen petals, and I won't claim they do. But they are seven minutes spent on the mind itself.
 
-**To write it up.** I work on brain-computer interfaces, where most data come from labs with expensive caps. This is the other end: a board on a desk, a browser and a notebook. I want to see how far that gets, and write it up here as a small project anyone curious could start.
+There is an old name for the mind those minutes meet. In one of the Buddha's discourses, the mind, by day and by night, is compared to a monkey moving through a forest: it grabs one branch, lets go, and grabs another ([SN 12.61](https://www.accesstoinsight.org/tipitaka/sn/sn12/sn12.061.than.html)). Chinese has carried the image for centuries as 心猿, the mind-monkey ([Carr, 1993](https://doi.org/10.1093/ijl/6.3.149)). Anyone who has tried to sit still for a minute has met the monkey.
 
-**To nudge someone into meditating.** The monkey is busy all day, not only on the cushion. When an iPhone app asked about 2,250 adults, at random moments, what they were doing and what they were thinking about, their minds were elsewhere 46.9% of the time, and they were less happy when they were ([Killingsworth & Gilbert, 2010](https://doi.org/10.1126/science.1192439)). Any practice, any app. Mental health is worth a few minutes a day.
+The guided meditation I use has a phrase for where those minutes lead: *from monkey mind to miracle mind*. The same mind, once it stops running on its own, is the miracle. That is the direction every sitting is meant to take, and it gave the project its name: **Monkey to Miracle**.
 
-<Kicker>The setup</Kicker>
+What I felt, though, I could never show anyone. So I am doing three things at once:
 
-## One electrode on the forehead
+- **Sitting every day,** because a practice only works if it is practised.
+- **Recording my brain while I sit,** to see whether what I feel leaves a trace, and to learn, as honestly, what it doesn't show.
+- **Sharing all of it,** so that someone, somewhere, tries a few minutes of their own. Any practice, any app.
 
-A research EEG cap has 32 to 128 electrodes, and a lab to go with it. Muse, the best-known meditation headband, has four dry ones, on the forehead and behind the ears ([Krigolson et al., 2017](https://doi.org/10.3389/fnins.2017.00109)). I use three gel electrodes, and record one channel.
+<Cover>
+  <span slot="title">From monkey mind to miracle mind</span>
 
-The board is a [Neuro PlayGround Lite](https://docs.upsidedownlabs.tech/hardware/bioamp/neuro-play-ground-lite/index.html) from Upside Down Labs, a small three-channel board built around an ESP32-C6 chip. It streams over Bluetooth to [Chords-Web](https://docs.upsidedownlabs.tech/software/chords/chords-web/index.html), Upside Down Labs' open-source app that runs in Chrome. There is nothing to install: 500 samples a second come in, and a CSV file goes out.
+  If one reader sits down for seven minutes tomorrow because of this, the project has done its most important job. Everything below is how I am going about the rest.
+</Cover>
+
+<Kicker>How</Kicker>
+
+## The same way, every day, in the open
+
+A few principles decide how the project is run.
+
+**The same, every time.** Most studies of meditation record many people, once each. This records one person, many times: the same chair, the same audio, the same three spots on the head, the same five blocks. There is a precedent for that kind of study. John Chuang recorded himself every day for a year on a single-channel forehead headset, and his brain's resting rhythms stayed recognisably his from the first day to the last ([Chuang, 2021](https://doi.org/10.1109/EMBC46164.2021.9630280)). Sameness is what lets a change stand out.
+
+**Small enough for anyone to start.** No lab, no cap of 64 electrodes. A small board, a browser and a notebook, and everything written down so it can be copied: the setup, the timer, the code.
+
+**Grounded in an old, simple test.** The first rhythm anyone saw in a human brain was the one that appears when the eyes close. Hans Berger recorded human brain activity for the first time in 1924, and named its most prominent wave alpha in 1929 ([Berger, 1929](https://doi.org/10.1007/BF01797193)). Adrian and Matthews later showed it came with the eyes closed and vanished when they opened, and named it the Berger rhythm ([Adrian & Matthews, 1934](https://doi.org/10.1093/brain/57.4.355)). If my setup can't pass Berger's test, nothing else it says counts.
+
+**Honest about what it can't do.** One electrode on a forehead hears the eyes and the forehead's muscles as well as the brain. Every recording is checked before it is trusted, and every post will say what the data can't show, as plainly as what it can.
+
+<Kicker>What</Kicker>
+
+## Seven minutes, one electrode, one timer
+
+**The practice.** The seven-minute guided meditation in [Miracle of Mind](https://isha.sadhguru.org/global/en/miracle-of-mind), a free app from Sadhguru and Isha Foundation. Sadhguru launched it on Mahashivratri night in February 2025, and Isha reports it passed a million downloads within 15 hours ([Isha](https://isha.sadhguru.org/en/blog/article/miracle-of-mind-app-mental-wellbeing)).
+
+**The sitting.** One continuous recording in five blocks: 1 minute with eyes open, 2 with eyes closed, the meditation, 2 more with eyes closed, and 1 with eyes open. The meditation is the app's audio, 46 seconds of instructions and then 7 minutes. Eyes-closed rest on both sides means that before and after compare like with like. I can't watch a clock with my eyes closed, so a [timer](https://monkey.bkowshik.in/timer/) rings a soft bell and speaks each cue: "Close your eyes", "Start the meditation", and so on.
+
+**The setup.** A [Neuro PlayGround Lite](https://docs.upsidedownlabs.tech/hardware/bioamp/neuro-play-ground-lite/index.html), a small three-channel board from Upside Down Labs. It streams over Bluetooth to [Chords-Web](https://docs.upsidedownlabs.tech/software/chords/chords-web/index.html), their open-source app that runs in Chrome: 500 samples a second come in, and a CSV file goes out. A research cap has 32 to 128 electrodes; Muse, the best-known meditation headband, has four ([Krigolson et al., 2017](https://doi.org/10.3389/fnins.2017.00109)). I use three, and record one channel.
 
 <Electrodes>
   <span slot="headline">Three gel electrodes, the same three spots every sitting</span>
   <span slot="caption">The recorded channel is the voltage between the forehead and the left mastoid, the bony bump behind the ear. Full setup, from flashing the board to saving the file: [Start a recording](https://github.com/bkowshik/monkey-to-miracle/blob/main/docs/start-recording.md).</span>
 </Electrodes>
 
-<Kicker>The sitting</Kicker>
+**The site.** Everything lives at [monkey.bkowshik.in](https://monkey.bkowshik.in/). The [Journey](https://monkey.bkowshik.in/journey/) page draws a calendar with a square for every day I sit, and charts each sitting as it comes in. The [timer](https://monkey.bkowshik.in/timer/) is the one I use, and the code is in [bkowshik/monkey-to-miracle](https://github.com/bkowshik/monkey-to-miracle).
 
-## Five blocks, one timer
+**The posts.** This is the first. The ones after it will look at the recordings, a week at a time and then a question at a time: is the sensor really seeing a brain; what happens in the seven minutes; what other people found when they recorded meditation; and how many sittings it takes before a change is a trend and not a coincidence.
 
-Each sitting is one continuous recording in five blocks: 1 minute with eyes open, 2 minutes with eyes closed, the meditation, 2 more minutes with eyes closed, and 1 with eyes open. The meditation is the app's audio: 46 seconds of instructions, then 7 minutes. Eyes-closed rest on both sides means that before and after compare like with like.
-
-I can't watch a clock with my eyes closed, so I made a [timer](https://monkey.bkowshik.in/timer/): one web page that rings a soft bell and speaks each cue, "Close your eyes", "Start the meditation", and so on. It is what plays in the figure at the top, thirty times faster.
-
-The recording needs no markers, because my eyes mark the blocks themselves. At the top, alpha jumps at one minute, when my eyes close, and falls near the end, when they open. The dip at three minutes is me opening my eyes to tap play.
-
-<Kicker>What's next</Kicker>
-
-## Questions for the posts to come
-
-The [Journey](https://monkey.bkowshik.in/journey/) page draws every sitting as it comes in. The posts here are where I will slow down and explain, one question at a time:
-
-- **Is it really seeing a brain?** Berger's test, a century later: does alpha rise every time my eyes close, or is a forehead electrode mostly hearing eyes and muscle?
-- **What happens in the seven minutes?** Does the mind settle, wander, or drift towards sleep, and can one channel tell those apart?
-- **What does the research say?** What other people found when they recorded meditation, and how much of it can reach one electrode.
-- **How many sittings make a finding?** When a change stops being a coincidence and starts being a trend.
-
-<Cover>
-  <span slot="title">One electrode, one person, many sittings</span>
-
-  Most meditation studies use dozens of electrodes, groups of people and years of practice. This is the small version. What it has that they don't is the same person, in the same chair, with the same audio, day after day.
-</Cover>
-
-If you meditate, or want to, the [timer](https://monkey.bkowshik.in/timer/) and the [setup guide](https://github.com/bkowshik/monkey-to-miracle/blob/main/docs/start-recording.md) are there to borrow. You don't need the EEG to start. The seven minutes are the point.
-
-<Kicker>Notes</Kicker>
-
-## About the figure at the top
-
-- **Data.** My first two sittings, on {facts.first} and {facts.last} 2026, recorded as described above.
-- **Alpha.** Power at 8–12 Hz as a share of all power from 1 to 40 Hz, from 4-second windows, the median of each 15 seconds. The share cancels the board's unknown gain. The two days are lined up on the moment my eyes first closed.
-- **Code.** The project is in [bkowshik/monkey-to-miracle](https://github.com/bkowshik/monkey-to-miracle): the [timer](https://github.com/bkowshik/monkey-to-miracle/tree/main/timer), the [analysis script](https://github.com/bkowshik/monkey-to-miracle/blob/main/scripts/journey.py) and the notebooks. The raw recordings stay off GitHub; what is published is coarse and in relative units.
+If you meditate, or want to, the timer and the [setup guide](https://github.com/bkowshik/monkey-to-miracle/blob/main/docs/start-recording.md) are there to borrow. You don't need the EEG to start. The seven minutes are the point.
 
 Namaskaram Sadhguru 🙏

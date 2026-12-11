@@ -269,3 +269,150 @@
     display: none;
   }
 }
+
+/* ---------- The mental health bloom ---------- */
+
+:root,
+[data-theme="light"] {
+  --mk-emotional: #c9822a;
+  --mk-psychological: #5b4fc9;
+  --mk-social: #2f855a;
+}
+
+[data-theme="dark"] {
+  --mk-emotional: #f0a84a;
+  --mk-psychological: #a99cff;
+  --mk-social: #6cc79a;
+}
+
+.mk-g-emotional { --g: var(--mk-emotional); }
+.mk-g-psychological { --g: var(--mk-psychological); }
+.mk-g-social { --g: var(--mk-social); }
+
+.calib .mk-bloom svg {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.calib .mk-ring,
+.calib .mk-petal {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 250ms ease;
+}
+
+.calib .mk-ring-shape {
+  fill: var(--g);
+  opacity: 0.9;
+}
+
+.calib .mk-petal-shape {
+  fill: color-mix(in srgb, var(--g) 55%, var(--background));
+  stroke: var(--g);
+  stroke-width: 1;
+}
+
+.calib .mk-petal.is-on .mk-petal-shape,
+.calib .mk-petal:focus-visible .mk-petal-shape {
+  fill: var(--g);
+}
+
+.calib .mk-ring:focus-visible .mk-ring-shape,
+.calib .mk-petal:focus-visible .mk-petal-shape {
+  stroke: var(--foreground);
+  stroke-width: 2;
+}
+
+.calib .mk-bloom.has-focus .mk-petal:not(.is-on),
+.calib .mk-bloom.has-focus .mk-ring:not(.is-on) {
+  opacity: 0.35;
+}
+
+.calib svg text.mk-ring-label {
+  fill: var(--background);
+  stroke: none;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: calc(var(--fs) * 0.85);
+}
+
+.calib svg text.mk-petal-label {
+  fill: var(--foreground);
+}
+
+.calib .mk-core {
+  fill: var(--background);
+  stroke: var(--foreground);
+  stroke-width: 1.5;
+}
+
+.calib svg text.mk-core-label {
+  fill: var(--foreground);
+  stroke: none;
+  font-family: var(--font-source-serif), Georgia, serif;
+  font-size: calc(var(--fs) * 1.75);
+}
+
+.mk-bloom-detail {
+  min-height: 3.2rem;
+  max-width: 36rem;
+  margin: 0.4rem auto 0;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--foreground);
+}
+
+.mk-bloom-hint {
+  color: var(--muted-foreground);
+}
+
+.mk-chip-g {
+  display: inline-block;
+  margin-right: 0.3rem;
+  padding: 0 0.55rem;
+  border: 1.5px solid var(--g);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--g);
+}
+
+/* The bloom opens when the page loads: the core, then the ring, then each petal in turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .calib .mk-ring-shape,
+  .calib .mk-petal-shape {
+    transform-box: view-box;
+    transform-origin: 380px 256px;
+    animation: mk-open 900ms cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+
+  .calib .mk-ring-shape {
+    animation-delay: calc(150ms + var(--i) * 90ms);
+  }
+
+  .calib .mk-petal-shape {
+    animation-delay: calc(450ms + var(--i) * 70ms);
+  }
+
+  .calib .mk-ring-label,
+  .calib .mk-petal-label {
+    animation: mk-fade 600ms ease both;
+    animation-delay: calc(900ms + var(--i) * 70ms);
+  }
+}
+
+@keyframes mk-open {
+  from {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes mk-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -27,6 +27,7 @@ export default defineAstroPaperConfig({
   },
   socials: [
     { name: "github",   url: "https://github.com/bkowshik" },
+    { name: "orcid",    url: "https://orcid.org/0009-0000-9164-2022", linkTitle: "Bhargav Kowshik on ORCID" },
     { name: "linkedin", url: "https://www.linkedin.com/in/bkowshik/" },
     { name: "x",        url: "https://x.com/bkowshik" },
     { name: "mail",     url: "mailto:bhargav.kowshik@gmail.com" },

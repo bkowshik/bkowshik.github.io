@@ -1,0 +1,158 @@
+---
+title: "What imagining a movement looks like in EEG"
+description: "Imagine squeezing your right hand, and a rhythm over the left of your brain goes quiet. An interactive look at that rhythm, and at the skull that blurs it, on real recordings from 87 people."
+pubDatetime: 2026-12-17T00:00:00+05:30
+draft: true
+---
+
+import Defs from "@/components/calibration/Defs.astro";
+import Kicker from "@/components/calibration/Kicker.astro";
+import Cover from "@/components/calibration/Cover.astro";
+import Key from "@/components/motor-imagery/Key.astro";
+import TrialTrace from "@/components/motor-imagery/TrialTrace.astro";
+import SyncToy from "@/components/motor-imagery/SyncToy.astro";
+import Cast from "@/components/motor-imagery/Cast.astro";
+import Mixer from "@/components/motor-imagery/Mixer.astro";
+import ShareHead from "@/components/motor-imagery/ShareHead.astro";
+import Bands from "@/components/motor-imagery/Bands.astro";
+import Everyone from "@/components/motor-imagery/Everyone.astro";
+import { stats, textbook, cast, during, gap, pct, signed, two } from "@/components/motor-imagery/data";
+
+export const drop = p => pct(during(p.contra));
+export const same = p => { const v = during(p.ipsi); return v >= 0 ? `rises by ${pct(v)}` : `drops by ${pct(v)}`; };
+export const hz = p => `${p.band[0]}–${p.band[1]} Hz`;
+export const textbookWho = [{ id: textbook.id, label: "Textbook head", key: "textbook" }];
+export const castWho = [
+  { id: textbook.id, label: "Textbook head", key: "textbook" },
+  { id: cast.A.id, label: "A", key: "a" },
+  { id: cast.B.id, label: "B", key: "b" },
+  { id: cast.C.id, label: "C", key: "c" },
+];
+
+<Defs />
+
+<TrialTrace>
+  <span slot="headline">Imagine squeezing your right hand, and a rhythm on the left of the head fades</span>
+  <span slot="caption">One trial from one person, at two electrodes: <Key c="c3">C3</Key> over the left side of the head and <Key c="c4">C4</Key> over the right. The grey line is the EEG as recorded; the coloured line keeps only its 8–13 Hz part. The numbers compare its power while imagining with its power while the person looked at a cross, before the beep. Switch hands to see the sides swap. Data: [Dreyer et al. (2023)](https://doi.org/10.1038/s41597-023-02445-z).</span>
+</TrialTrace>
+
+The [last post](/posts/why-bcis-start-with-calibration/) opened on 87 heads, each coloured by where brain activity went quiet when a person imagined moving one hand, and no two alike. A decoder has to learn each of them from that person's own trials, which is why every brain-computer interface starts with calibration.
+
+This post looks under the colour: what goes quiet, why on the opposite side of the head, and why the same thought lands so differently on every scalp. All of it comes back later in the series, when we build a decoder that has to cope with it.
+
+<Kicker>The rhythm</Kicker>
+
+## A rhythm that idles
+
+Put an electrode on the scalp over the part of the brain that controls a hand, ask its owner to sit still, and the EEG rises and falls about ten times a second. Henri Gastaut described it in 1952 as a rhythm *en arceau*, after its arch-shaped waves ([Hobson & Bishop, 2017](https://doi.org/10.1098/rsos.160662)). It is now called the **mu rhythm**: clinicians place it at 7–11 Hz, and BCI papers usually look at 8–13 Hz ([Kane et al., 2017](https://doi.org/10.1016/j.cnp.2017.07.002)). A faster rhythm comes with it, in the **beta** band of 14–30 Hz. Both are strongest while the body is still, as if the motor system were idling.
+
+Move the hand, or only imagine moving it, and the rhythm shrinks. The cells under the electrode haven't gone silent. They have stopped firing together.
+
+<SyncToy>
+  <span slot="headline">A rhythm shrinks when its parts fall out of step, even though none of them gets weaker</span>
+  <span slot="caption">Each grey row is one patch of cortex with a 10 Hz rhythm, slowed down here so you can follow it. An electrode on the scalp sees only their sum, at the bottom. Scatter their timing, and the sum shrinks while every row stays the same size.</span>
+</SyncToy>
+
+An electrode sits about a centimetre and a half from the cortex ([Lu et al., 2019](https://doi.org/10.1111/cns.13204)) and can't see single cells. It sees the summed currents of millions of them, and a patch of cortex shows up only when several square centimetres act together: of the epileptic spikes that spanned more than 10 cm² of cortex, 90% reached the scalp, against 10% of the smaller ones ([Tao et al., 2005](https://doi.org/10.1111/j.1528-1167.2005.11404.x)). So when the cells fall out of step, the sum collapses. That is where the drop gets its name: **event-related desynchronisation**, or ERD ([Pfurtscheller & Aranibar, 1977](https://doi.org/10.1016/0013-4694(77)90235-8); reviewed by [Pfurtscheller & Lopes da Silva, 1999](https://doi.org/10.1016/s1388-2457(99)00141-8)). When a movement ends, beta often swings back above its resting level for about a second: the **beta rebound** ([Pfurtscheller, Stancák & Neuper, 1996](https://doi.org/10.1016/0013-4694(95)00258-8)).
+
+Imagining a movement brings a drop much like the one that comes with planning it ([Pfurtscheller & Neuper, 1997](https://doi.org/10.1016/s0304-3940(97)00889-6)), and usually a smaller one than moving does: in recordings from the surface of the brain, imagery changed power about a quarter as much as movement ([Miller et al., 2010](https://doi.org/10.1073/pnas.0913697107)).
+
+<Kicker>The map</Kicker>
+
+## Why the opposite side
+
+Each half of the brain runs the opposite half of the body: most nerve fibres from the motor cortex to the spinal cord cross over at the base of the brainstem. The motor cortex is a strip that runs over the top of the head from ear to ear, with the body laid out along it in order: the feet at the top, folded into the groove between the two halves of the brain, then the trunk, the hand, and the face down by the ear ([Penfield & Boldrey, 1937](https://doi.org/10.1093/brain/60.4.389)). The hand takes a large share, a knob-shaped fold that can be found on a brain scan ([Yousry et al., 1997](https://doi.org/10.1093/brain/120.1.141)).
+
+EEG electrodes are named for where they sit: C for central, odd numbers on the left, even on the right, z on the midline. <Key c="c3">C3</Key> sits roughly over the left hand area and <Key c="c4">C4</Key> over the right one. So imagining the right hand should quiet C3, and the left hand C4. The feet lie between them under Cz, deep in the groove, which is one reason the usual pair is left hand against right: two areas near the surface, far apart, on opposite sides.
+
+Here is the person from the opening trial again, averaged over all 240 trials.
+
+<Cast who={textbookWho} id="averaged">
+  <span slot="headline">Averaged over 240 trials, power on the opposite side drops by {drop(textbook)}, and on the same side it {same(textbook)}</span>
+  <span slot="story-textbook">Left: power over the trial on the <Key c="contra">opposite side</Key> of the head from the imagined hand, and on the <Key c="ipsi">same side</Key>, compared with the second before the beep. It falls within a second of the arrow and stays down while the person imagines. Right: the same comparison across frequencies. The drop sits in {hz(textbook)}, this person's mu rhythm.</span>
+  <span slot="caption">The clearest of the 87 heads in the last post. Opposite side: C3 when the person imagined the right hand and C4 for the left, averaged together; same side the other way round. Both use a filter explained below that sharpens each electrode. On the right, −3 dB is half the power.</span>
+</Cast>
+
+The same side going up rather than down is common too: a hand area that is not being used can idle harder while the other one works ([Pfurtscheller & Lopes da Silva, 1999](https://doi.org/10.1016/s1388-2457(99)00141-8)).
+
+<Kicker>The skull</Kicker>
+
+## Every electrode hears every source
+
+So far it has sounded as if each electrode listens to the patch of brain beneath it. It doesn't. Between cortex and electrode lie fluid, bone and skin, and bone conducts electricity poorly, about fifteen times worse than the brain ([Oostendorp, Delbeke & Stegeman, 2000](https://doi.org/10.1109/TBME.2000.880100)). Current from a source spreads sideways before it reaches the surface, so each electrode records a blurred mix of many sources, and each source reaches many electrodes. This is **volume conduction**. On top of that, every channel is measured against one reference electrode, here on the left earlobe, so whatever the reference picks up turns up in all of them.
+
+To see what that does, here is a toy. A handful of rhythmic sources sit on the cortex: one for each hand, one for the feet, one at the back of the head for vision, and a few others. Every electrode records a blurred sum of them. Follow the four steps.
+
+<Mixer>
+  <span slot="headline">Through the skull, a hand area that drops by three quarters reaches C3 as a drop of two fifths</span>
+  <span slot="caption">A toy, not a model of a real head. Each source spreads over the electrodes as a smooth hill, wider through skull and scalp, and a share of every recording is common to all electrodes. Imagining a hand halves its area's rhythm, a 75% drop in power. The colour on the head is the change in power at each electrode. The blur is set so that neighbouring electrodes move together about as much as in the real recordings.</span>
+</Mixer>
+
+The real recordings are blurred in just this way.
+
+<ShareHead>
+  <span slot="headline">In the real recordings, C3's rhythm turns up all over the head</span>
+  <span slot="caption">How closely each electrode's 8–13 Hz signal follows C3's, as a correlation from 0 (unrelated) to 1 (identical), averaged over the 87 people. C3 is the larger dot.</span>
+</ShareHead>
+
+For the median person, C1, about 3.5 cm from C3, follows it at a correlation of {two(stats.corrNear)}, and C4, on the far side of the head, at {two(stats.corrFar)}.
+
+The last step of the toy is a real tool. Subtracting from each electrode the mean of its nearest neighbours is called a **Laplacian filter**: it cancels what the neighbours share and keeps what is local ([Hjorth, 1975](https://doi.org/10.1016/0013-4694(75)90056-5)). In the real recordings it takes the median correlation between C3 and C4 from {two(stats.corrFar)} to {two(stats.corrLap)}, and turns the median person's change in 8–13 Hz on the opposite side from {signed(stats.muDrop)} into {signed(stats.muLapDrop)}. This small version isn't the best one: in one comparison, re-referencing to the average of all electrodes, or a Laplacian over neighbours further out, separated the signal better ([McFarland et al., 1997](https://doi.org/10.1016/s0013-4694(97)00022-2)). Learning the best mix of channels from each person's own trials does better still, and that is where this series is going.
+
+Closing the eyes was not just a toy either. Everyone here also sat for three minutes with their eyes open and three with them closed. With their eyes closed, power in 8–13 Hz rose by a median of {stats.eyesBack.toFixed(1)} dB at the back of the head and {stats.eyesCentral.toFixed(1)} dB over the hand areas. That is **alpha**, the rhythm of the visual areas idling, and it shares a band with mu: the two are told apart by where they sit and what changes them ([Hobson & Bishop, 2017](https://doi.org/10.1098/rsos.160662)), which a single channel can't do.
+
+<Kicker>87 people</Kicker>
+
+## Why no two heads look alike
+
+Now the three people from the last post: <Key c="a">A</Key>, among the best decoded, <Key c="b">B</Key>, in the middle, and <Key c="c">C</Key>, near a coin flip.
+
+<Cast who={castWho} id="cast">
+  <span slot="headline">Four people imagining the same thing</span>
+  <span slot="story-textbook">The textbook head: in {hz(textbook)}, the opposite side drops by {drop(textbook)} and the same side {same(textbook)}.</span>
+  <span slot="story-a">A's drop sits at {hz(cast.A)}, above the textbook's mu band: the opposite side drops by {drop(cast.A)} while the same side {same(cast.A)}. A decoder that only looked at 8–13 Hz would miss most of it; the one in the last post looked at 8–30 Hz.</span>
+  <span slot="story-b">B's power drops on both sides, by {drop(cast.B)} on the opposite side, while the same side {same(cast.B)}. B's brain responds to the task, but hardly differently for the two hands, which leaves a decoder little to tell them apart. Where they differ most, at {hz(cast.B)}, the gap is {gap(cast.B).toFixed(1)} dB.</span>
+  <span slot="story-c">C's brain responds too: in {hz(cast.C)}, power drops by {drop(cast.C)} on the opposite side, and the same side {same(cast.C)}. But the two sides move together, and where they differ most the gap is only {gap(cast.C).toFixed(1)} dB. Nothing here tells the hands apart, and a decoder does no better than a coin flip.</span>
+  <span slot="caption">Each person's own band is where, while imagining, the opposite side is lowest compared with the same side, chosen from these same trials: for people with no real drop it picks out noise. Same filter as above.</span>
+</Cast>
+
+The same instruction, *imagine squeezing your right hand*, produces a drop at different frequencies, on one side or both, strong or barely there. Some of the reasons are anatomy. Brains are folded differently, so the hand area faces the scalp at a different angle in each person and projects onto the electrodes differently, through skulls of different thickness. Rhythms run at different paces: the alpha rhythm's peak differs between people by a few hertz, far more than it moves within one person ([Haegens et al., 2014](https://doi.org/10.1016/j.neuroimage.2014.01.049)). And some reasons are the task: imagining how a movement *feels* gave clearer signals than picturing it, 67% against 56% accuracy in one study ([Neuper et al., 2005](https://doi.org/10.1016/j.cogbrainres.2005.08.014)).
+
+<Bands>
+  <span slot="headline">Each person's drop sits in a band of its own</span>
+  <span slot="caption">Each row is one of the same {stats.usable} people: the 4 Hz window where, while imagining, the opposite side was lowest compared with the same side. The stronger the colour, the bigger that gap; pale rows hardly differ anywhere. Sorted by frequency.</span>
+</Bands>
+
+Of the {stats.clear} people whose gap is at least 1 dB, {stats.clearMu} have it in or near the mu band and {stats.clearBeta} higher up, in beta.
+
+<Everyone>
+  <span slot="headline">The bigger the one-sided drop, the better the decoder</span>
+  <span slot="caption">Each dot is one of {stats.usable} people; {stats.faulty.length} with a faulty electrode are left out (see the notes). Across: how much lower the opposite side's power was than the same side's while imagining, in the person's own band. Up: the decoder's accuracy in the last post with 60 trials of each hand. Spearman's rank correlation: {two(stats.gapAccuracy)}.</span>
+</Everyone>
+
+The decoder in the last post never looked for a mu rhythm. It learned from each person's trials which mix of channels and frequencies told the hands apart, and this is what it was up against. Something can be read even before calibration starts: the size of a person's mu peak at rest, with eyes open, predicted how well they would later control a BCI, with a correlation of 0.53 across 80 people ([Blankertz et al., 2010](https://doi.org/10.1016/j.neuroimage.2010.03.022)). Here, the same measure ranks the 87 people's accuracy with a correlation of {two(stats.peakAccuracy)}.
+
+<Cover>
+  <span slot="title">What should a decoder look at?</span>
+
+  Power, in a band that differs from person to person, at electrodes that each hear a blurred mix of many sources. The drop shows in how strong each channel is; the mixing, in how channels move together. One object holds both: a trial's **covariance matrix**, a table of how every pair of channels varies together. That is the next post.
+</Cover>
+
+<Kicker>Notes</Kicker>
+
+## How the figures were made
+
+For readers who want to check the method. This part uses the field's terms without explaining them.
+
+- **Data.** 87 people from [Dreyer et al. (2023)](https://doi.org/10.1038/s41597-023-02445-z): all 240 cued trials of each person (6 runs of 40; the last four with real feedback), 27 electrodes referenced to the left earlobe at 512 Hz, and 3 minutes each of rest with eyes open and closed. Loaded with [MOABB](https://moabb.neurotechx.com/) and MNE.
+- **Time courses.** Each trial is filtered on the continuous run (4th-order Butterworth, forward and backward) and cut from 3 s before the arrow to 6.5 s after. Each hand's average response is subtracted from its trials, so that only induced power remains, then the squared Hilbert envelope is averaged over trials, divided by its mean from 2.5 to 1.25 s before the arrow (the cross, before the beep) and averaged in 125 ms bins. Opposite side: C4 for the left hand and C3 for the right, averaged; same side the other way round.
+- **Laplacian.** C3 minus the mean of FC3, CP3, C1 and C5; C4 minus the mean of FC4, CP4, C2 and C6. The time courses, spectra and own bands use it; the 8–13 Hz medians in the text give both.
+- **Spectra and own band.** Welch spectra (1 s windows, half overlap) from 0.5 to 4.5 s after the arrow. A person's own band is the 4 Hz window between 6 and 30 Hz where the opposite side's log-power is lowest relative to the same side's. Picked and shown on the same trials, it overstates small gaps; gaps under 1 dB are best read as none.
+- **Faulty electrodes.** People {stats.faulty.join(" and ")} are left out of the band and scatter figures: their C3 and C4 recordings differ by more than 6 dB averaged over every frequency, against under 4 dB for everyone else, and their electrodes correlate unlike anyone else's (0.97 between C3 and C4, on opposite sides of the head, for one; 0.2 between C3 and its neighbour C1 for the other). That points to an electrode, not a brain. They stay in every median.
+- **Correlations.** Between 8–13 Hz band-passed signals, over the cross and imagery windows of all trials. The head shows their mean over people; the text gives medians.
+- **Eyes.** Welch spectra of the rest recordings, 10 s trimmed from each end; the change is the mean over 8–13 Hz of eyes-closed minus eyes-open log-power, at P3, Pz and P4 for the back and C3 and C4 over the hand areas.
+- **Resting peak.** Eyes-open spectrum of the Laplacian C3 and C4; the largest excess in 7–14 Hz over a line fitted in log-log coordinates to 3–6 and 33–40 Hz. A simpler version of [Blankertz et al. (2010)](https://doi.org/10.1016/j.neuroimage.2010.03.022).
+- **The opening trial.** Among the person's trials of each hand, the one at the 90th percentile of the opposite side's drop: a clear trial, not the most extreme. Single trials are noisy; the averages are the claim.
+- **The toy.** Sources at fixed spots on a flat head; each electrode's gain from a source is a Gaussian of distance whose width grows from 0.06 to 0.24 head radii with the skull slider, widened further for deeper sources, plus a common term from 0 to 0.9. Each source is a 9–12.5 Hz rhythm with a wandering amplitude and phase. Power and correlations are computed exactly from the gains; the traces are a live simulation.
+- **Accuracy.** From the [last post](/posts/why-bcis-start-with-calibration/): tangent-space logistic regression on 8–30 Hz covariances, 60 calibration trials of each hand, tested on the last 20 of each.
+- **Code.** The analysis behind every number is in [analysis/motor-imagery](https://github.com/bkowshik/bkowshik.github.io/tree/main/analysis/motor-imagery).

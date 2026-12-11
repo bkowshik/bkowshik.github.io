@@ -1,0 +1,193 @@
+---
+import Figure from "../calibration/Figure.astro";
+import { usable as people, cast, textbook, gap } from "./data";
+import "./mi.css";
+
+const W = 640;
+const H = 380;
+const M = { top: 24, right: 24, bottom: 52, left: 52 };
+const scale = (d0: number, d1: number, r0: number, r1: number) => (v: number) =>
+  r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
+
+const gMax = Math.max(8, Math.ceil(Math.max(...people.map(gap)) / 2) * 2);
+const gMin = Math.min(0, Math.floor(Math.min(...people.map(gap))));
+const x = scale(gMin, gMax, M.left, W - M.right);
+const yMin = Math.floor(Math.min(...people.map(p => p.accuracy)) * 10) / 10;
+const y = scale(yMin, 1, H - M.bottom, M.top);
+const xTicks = Array.from(
+  { length: gMax - gMin + 1 },
+  (_, i) => gMin + i
+).filter(v => v % 2 === 0);
+const yTicks = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].filter(v => v >= yMin);
+
+const tag = new Map<number, string>([
+  [cast.A.id, "a"],
+  [cast.B.id, "b"],
+  [cast.C.id, "c"],
+  [textbook.id, "textbook"],
+]);
+const label = new Map<number, string>([
+  [cast.A.id, "A"],
+  [cast.B.id, "B"],
+  [cast.C.id, "C"],
+  [textbook.id, "the textbook head"],
+]);
+const dots = [...people]
+  .sort((a, b) => (tag.has(a.id) ? 1 : 0) - (tag.has(b.id) ? 1 : 0))
+  .map(p => ({
+    p,
+    cx: x(gap(p)),
+    cy: y(p.accuracy),
+    tag: tag.get(p.id),
+    label: label.get(p.id),
+  }));
+---
+
+<Figure wide reveal id="everyone">
+  <slot name="headline" slot="headline" />
+  <div class="ev" data-everyone>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Each person's one-sided drop against how well a decoder worked for them"
+    >
+      <g class="grid">
+        {
+          yTicks.map(v => (
+            <line x1={M.left} x2={W - M.right} y1={y(v)} y2={y(v)} />
+          ))
+        }
+        {
+          xTicks.map(v => (
+            <line x1={x(v)} x2={x(v)} y1={M.top} y2={H - M.bottom} />
+          ))
+        }
+      </g>
+      <line class="chance" x1={M.left} x2={W - M.right} y1={y(0.5)} y2={y(0.5)}
+      ></line>
+      <text x={W - M.right} y={y(0.5) - 6} text-anchor="end">coin flip</text>
+      {
+        yTicks.map(v => (
+          <text x={M.left - 8} y={y(v) + 4} text-anchor="end">
+            {Math.round(v * 100)}%
+          </text>
+        ))
+      }
+      {
+        xTicks.map(v => (
+          <text x={x(v)} y={H - M.bottom + 18} text-anchor="middle">
+            {v}
+          </text>
+        ))
+      }
+      <text
+        class="axis-title"
+        x={(M.left + W - M.right) / 2}
+        y={H - 10}
+        text-anchor="middle"
+      >
+        How much lower the opposite side was than the same side (dB) →
+      </text>
+      <text class="axis-title" x={M.left - 40} y={M.top - 8}
+        >Decoder's accuracy</text
+      >
+      {
+        dots.map(d => (
+          <g
+            class:list={["ev-dot", d.tag && `ev-${d.tag}`]}
+            data-id={d.p.id}
+            tabindex="0"
+            role="button"
+            aria-label={`Person ${d.p.id}: ${gap(d.p).toFixed(1)} dB, decoded ${Math.round(d.p.accuracy * 100)}% right`}
+          >
+            <circle cx={d.cx} cy={d.cy} r={d.tag ? 6 : 4} />
+            {d.label && (
+              <text
+                x={d.cx > W - 160 ? d.cx - 9 : d.cx + 9}
+                y={d.cy + 4}
+                text-anchor={d.cx > W - 160 ? "end" : "start"}
+                class={`ev-label ev-label-${d.tag}`}
+              >
+                {d.label}
+              </text>
+            )}
+          </g>
+        ))
+      }
+    </svg>
+    <p class="mi-note" data-readout>Hover or tap a dot.</p>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<style>
+  .ev-dot circle {
+    fill: var(--muted-foreground);
+    opacity: 0.55;
+    stroke: var(--background);
+    stroke-width: 1;
+  }
+  .ev-dot:hover circle,
+  .ev-dot:focus-visible circle,
+  .ev-dot.on circle {
+    opacity: 1;
+    fill: var(--foreground);
+  }
+  .ev-dot:focus-visible {
+    outline: none;
+  }
+  .ev-a circle {
+    fill: var(--c-a);
+    opacity: 1;
+  }
+  .ev-b circle {
+    fill: var(--c-b);
+    opacity: 1;
+  }
+  .ev-c circle {
+    fill: var(--c-c);
+    opacity: 1;
+  }
+  .ev-textbook circle {
+    fill: var(--foreground);
+    opacity: 1;
+  }
+  :global(.calib) .ev-label {
+    font-weight: 700;
+    fill: var(--foreground);
+  }
+  :global(.calib) .ev-label-a {
+    fill: var(--c-a);
+  }
+  :global(.calib) .ev-label-b {
+    fill: var(--c-b);
+  }
+  :global(.calib) .ev-label-c {
+    fill: var(--c-c);
+  }
+</style>
+
+<script>
+  import { onPage } from "../calibration/client";
+  import { byId, gap } from "./data";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-everyone]");
+    if (!root) return;
+    const out = root.querySelector<HTMLElement>("[data-readout]")!;
+    const dots = root.querySelectorAll<SVGGElement>(".ev-dot");
+    const show = (g: SVGGElement) => {
+      const p = byId.get(Number(g.dataset.id))!;
+      dots.forEach(d => d.classList.toggle("on", d === g));
+      out.innerHTML =
+        `<strong>Person ${p.id}</strong>: during imagery, ${p.band[0]}–${p.band[1]} Hz was ` +
+        `<strong>${gap(p).toFixed(1)} dB</strong> lower on the opposite side than on the same side, ` +
+        `and a decoder told the hands apart <strong>${Math.round(p.accuracy * 100)}%</strong> of the time.`;
+    };
+    dots.forEach(g => {
+      g.addEventListener("mouseenter", () => show(g));
+      g.addEventListener("focus", () => show(g));
+      g.addEventListener("click", () => show(g));
+    });
+  });
+</script>

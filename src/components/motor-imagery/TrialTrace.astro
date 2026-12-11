@@ -1,0 +1,246 @@
+---
+import Figure from "../calibration/Figure.astro";
+import { textbook, SPAN, TIMELINE } from "./data";
+import "./mi.css";
+
+const W = 720;
+const ROW = 150;
+const M = { top: 34, right: 96, bottom: 34, left: 44 };
+const H = M.top + 2 * ROW + M.bottom;
+const tr = textbook.traces!;
+const sf = textbook.traceSfreq!;
+const x = (t: number) =>
+  M.left + ((t - SPAN[0]) / (SPAN[1] - SPAN[0])) * (W - M.left - M.right);
+const time = (i: number) => SPAN[0] + i / sf;
+
+const hands = ["right", "left"] as const;
+const rows = ["C3", "C4"] as const;
+// Scaled to the 8-13 Hz trace, which fills its row; the raw EEG behind it is clipped to the row.
+const all = hands
+  .flatMap(h => rows.flatMap(c => tr[h][c].mu.map(Math.abs)))
+  .sort((a, b) => a - b);
+const top = all[Math.floor(all.length * 0.998)];
+const amp = (ROW / 2 - 10) / top;
+const mid = (r: number) => M.top + ROW * r + ROW / 2;
+const clamp = (v: number) => Math.max(-(ROW / 2 - 2), Math.min(ROW / 2 - 2, v));
+const path = (v: number[], r: number) =>
+  v
+    .map(
+      (y, i) =>
+        `${i ? "L" : "M"}${x(time(i)).toFixed(1)},${(mid(r) - clamp(y * amp)).toFixed(1)}`
+    )
+    .join("");
+
+// The rhythm's size over time: its RMS over a sliding half second, drawn as a ribbon around the trace.
+const envelope = (v: number[], r: number) => {
+  const h = Math.round(sf / 4);
+  const rms = v.map((_, i) => {
+    let t = 0,
+      n = 0;
+    for (let j = Math.max(0, i - h); j <= Math.min(v.length - 1, i + h); j++) {
+      t += v[j] * v[j];
+      n++;
+    }
+    return Math.SQRT2 * Math.sqrt(t / n) * amp;
+  });
+  const step = 4;
+  const pts = rms
+    .map((e, i) => [x(time(i)), e] as const)
+    .filter((_, i) => i % step === 0);
+  const top = pts
+    .map(
+      ([px, e], i) =>
+        `${i ? "L" : "M"}${px.toFixed(1)},${(mid(r) - clamp(e)).toFixed(1)}`
+    )
+    .join("");
+  const bottom = [...pts]
+    .reverse()
+    .map(([px, e]) => `L${px.toFixed(1)},${(mid(r) + clamp(e)).toFixed(1)}`)
+    .join("");
+  return top + bottom + "Z";
+};
+
+// Power of the 8-13 Hz trace during imagery relative to the fixation cross, as the label on each row.
+const power = (v: number[], a: number, b: number) => {
+  const s = v.filter((_, i) => time(i) >= a && time(i) < b);
+  return s.reduce((t, y) => t + y * y, 0) / s.length;
+};
+const change = (v: number[]) =>
+  100 * (power(v, TIMELINE.feedback, TIMELINE.end) / power(v, -2.5, -1.25) - 1);
+const fmt = (v: number) => `${v > 0 ? "+" : "−"}${Math.abs(Math.round(v))}%`;
+const ticks = [-2, -1, 0, 1, 2, 3, 4, 5, 6];
+---
+
+<Figure wide reveal class="calib-hero mi-trial" id="one-trial">
+  <slot name="headline" slot="headline" />
+  <div data-trial>
+    <div
+      class="mi-toggle"
+      role="group"
+      aria-label="Which hand the person imagined"
+    >
+      <button type="button" data-hand="right" aria-pressed="true"
+        >Imagined right hand</button
+      >
+      <button type="button" data-hand="left" aria-pressed="false"
+        >Imagined left hand</button
+      >
+      <button type="button" data-play>▶ Replay at real speed</button>
+    </div>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Two EEG traces, C3 and C4, over one trial"
+    >
+      <defs>
+        <clipPath id="trial-clip">
+          <rect data-clip x="0" y="0" width={W} height={H}></rect>
+        </clipPath>
+      </defs>
+      <rect
+        class="window"
+        x={x(TIMELINE.feedback)}
+        y={M.top - 6}
+        width={x(TIMELINE.end) - x(TIMELINE.feedback)}
+        height={2 * ROW + 12}></rect>
+      {
+        [TIMELINE.beep, TIMELINE.arrow].map(t => (
+          <line
+            class="event"
+            x1={x(t)}
+            x2={x(t)}
+            y1={M.top - 6}
+            y2={M.top + 2 * ROW + 6}
+          />
+        ))
+      }
+      <text x={x(TIMELINE.beep)} y={M.top - 12} text-anchor="middle">beep</text>
+      <text
+        x={x(TIMELINE.arrow)}
+        y={M.top - 12}
+        text-anchor="middle"
+        class="label-strong">arrow</text
+      >
+      <text
+        x={(x(TIMELINE.feedback) + x(TIMELINE.end)) / 2}
+        y={M.top - 12}
+        text-anchor="middle"
+        class="label-strong">imagining the movement</text
+      >
+      {
+        hands.map(h => (
+          <g data-show={h} display={h === "right" ? undefined : "none"}>
+            <g clip-path="url(#trial-clip)">
+              {rows.map((c, r) => (
+                <>
+                  <path class="trace-raw" d={path(tr[h][c].raw, r)} />
+                  <path
+                    class={`ribbon ${c.toLowerCase()}-fill`}
+                    d={envelope(tr[h][c].mu, r)}
+                  />
+                  <path
+                    class={`trace ${c.toLowerCase()}`}
+                    d={path(tr[h][c].mu, r)}
+                  />
+                </>
+              ))}
+            </g>
+            {rows.map((c, r) => (
+              <text class={c.toLowerCase()} x={W - M.right + 10} y={mid(r) + 4}>
+                {fmt(change(tr[h][c].mu))}
+              </text>
+            ))}
+          </g>
+        ))
+      }
+      {
+        rows.map((c, r) => (
+          <>
+            <text
+              class={c.toLowerCase()}
+              x={M.left - 8}
+              y={mid(r) + 4}
+              text-anchor="end"
+            >
+              {c}
+            </text>
+            <text x={W - M.right + 10} y={mid(r) - 14}>
+              {r === 0 ? "left side" : "right side"}
+            </text>
+          </>
+        ))
+      }
+      <text x={W - M.right + 10} y={M.top + 2 * ROW + 4} font-size="11"
+        >power vs. cross</text
+      >
+      <line
+        data-head
+        class="zero"
+        x1="0"
+        x2="0"
+        y1={M.top - 6}
+        y2={M.top + 2 * ROW + 6}
+        visibility="hidden"></line>
+      <g>
+        {
+          ticks.map(t => (
+            <text x={x(t)} y={H - 12} text-anchor="middle">
+              {t === 0 ? "0 s" : t > 0 ? `+${t}` : `−${-t}`}
+            </text>
+          ))
+        }
+      </g>
+    </svg>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<script>
+  import { onPage } from "../calibration/client";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-trial]");
+    if (!root) return;
+    const buttons = root.querySelectorAll<HTMLButtonElement>("[data-hand]");
+    const groups = root.querySelectorAll<SVGGElement>("[data-show]");
+    const clip = root.querySelector<SVGRectElement>("[data-clip]")!;
+    const head = root.querySelector<SVGLineElement>("[data-head]")!;
+    const svg = root.querySelector("svg")!;
+    const W = svg.viewBox.baseVal.width;
+    let frame = 0;
+
+    buttons.forEach(b =>
+      b.addEventListener("click", () => {
+        buttons.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+        groups.forEach(g =>
+          g.dataset.show === b.dataset.hand
+            ? g.removeAttribute("display")
+            : g.setAttribute("display", "none")
+        );
+      })
+    );
+
+    // Replays the trial in real time: 9 seconds of EEG drawn over 9 seconds.
+    root.querySelector("[data-play]")!.addEventListener("click", () => {
+      cancelAnimationFrame(frame);
+      const x0 = 44;
+      const x1 = W - 96;
+      const start = performance.now();
+      head.setAttribute("visibility", "visible");
+      const tick = (now: number) => {
+        const f = Math.min(1, (now - start) / 9000);
+        const px = x0 + f * (x1 - x0);
+        clip.setAttribute("width", String(px));
+        head.setAttribute("x1", String(px));
+        head.setAttribute("x2", String(px));
+        if (f < 1) frame = requestAnimationFrame(tick);
+        else {
+          clip.setAttribute("width", String(W));
+          head.setAttribute("visibility", "hidden");
+        }
+      };
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  });
+</script>

@@ -1,0 +1,581 @@
+---
+import Figure from "../calibration/Figure.astro";
+import { positions, channels } from "../calibration/data";
+import { HEAD } from "../calibration/heads";
+import { SOURCES } from "./mixer";
+import "./mi.css";
+
+const at = ([x, y]: [number, number] | number[]) => ({
+  x: (HEAD.cx + x * HEAD.r) * 100,
+  y: (HEAD.cy - y * HEAD.r) * 100,
+});
+const dots = positions.map((p, i) => ({ ...at(p), name: channels[i] }));
+const named = new Set(["C3", "C4", "Cz"]);
+const sources = SOURCES.map(s => ({
+  ...at([s.x, s.y]),
+  name: s.name,
+  r: (0.05 + s.depth * 0.25) * HEAD.r * 100,
+}));
+---
+
+<Figure wide id="mixer">
+  <slot name="headline" slot="headline" />
+  <div class="mx" data-mixer>
+    <div class="mx-steps" role="group" aria-label="Steps to try">
+      <span class="mx-try">Try</span>
+      <button type="button" data-step="0">1 · Electrodes on the brain</button>
+      <button type="button" data-step="1">2 · Through skull and scalp</button>
+      <button type="button" data-step="2">3 · Close the eyes</button>
+      <button type="button" data-step="3">4 · Subtract the neighbours</button>
+    </div>
+
+    <div class="mx-body">
+      <div class="mx-head-col">
+        <div
+          class="mi-toggle mx-task"
+          role="group"
+          aria-label="What the person imagines"
+        >
+          <button type="button" data-task="rest">Rest</button>
+          <button type="button" data-task="left">Left hand</button>
+          <button type="button" data-task="right">Right hand</button>
+        </div>
+        <div class="mx-head" aria-hidden="true">
+          <span class="mx-nose">nose</span>
+          <div class="mx-canvas">
+            <canvas></canvas>
+            <svg viewBox="0 0 100 100">
+              {
+                sources.map(s => (
+                  <g class:list={["mx-source", { "mx-source-quiet": !s.name }]}>
+                    <circle cx={s.x} cy={s.y} r={s.r} />
+                    {s.name && (
+                      <text x={s.x} y={s.y + s.r + 3.6} text-anchor="middle">
+                        {s.name}
+                      </text>
+                    )}
+                  </g>
+                ))
+              }
+              {
+                dots.map(d => (
+                  <g
+                    class:list={[
+                      "mx-dot",
+                      { "mx-dot-named": named.has(d.name) },
+                    ]}
+                  >
+                    <circle
+                      cx={d.x}
+                      cy={d.y}
+                      r={named.has(d.name) ? 1.3 : 0.8}
+                    />
+                    {named.has(d.name) && (
+                      <text x={d.x} y={d.y - 2.4} text-anchor="middle">
+                        {d.name}
+                      </text>
+                    )}
+                  </g>
+                ))
+              }
+            </svg>
+          </div>
+        </div>
+        <p class="mx-legend">
+          <span class="mx-ring"></span>a source on the cortex&ensp;
+          <span class="mx-electrode"></span>an electrode
+        </p>
+      </div>
+
+      <div class="mx-out">
+        <svg
+          class="mx-traces"
+          viewBox="0 0 560 210"
+          role="img"
+          aria-label="Live EEG at C3 and C4"
+        >
+          <text class="c3" x="0" y="56">C3</text>
+          <text class="c4" x="0" y="160">C4</text>
+          <path class="trace c3" data-trace="0"></path>
+          <path class="trace c4" data-trace="1"></path>
+          <text x="40" y="14"
+            >the last 2 seconds, live; each scaled to its size at rest</text
+          >
+        </svg>
+        <div class="mx-bars" aria-live="polite">
+          <p class="mx-bars-title">Power, compared with rest</p>
+          <div class="mx-bar" data-bar="0">
+            <span class="mx-bar-name c3-text">C3</span>
+            <span class="mx-bar-track"
+              ><span class="mx-bar-fill"></span><span class="mx-bar-mid"
+              ></span></span
+            >
+            <span class="mx-bar-value" data-value>0%</span>
+          </div>
+          <div class="mx-bar" data-bar="1">
+            <span class="mx-bar-name c4-text">C4</span>
+            <span class="mx-bar-track"
+              ><span class="mx-bar-fill"></span><span class="mx-bar-mid"
+              ></span></span
+            >
+            <span class="mx-bar-value" data-value>0%</span>
+          </div>
+          <p class="mx-corr">
+            C3 and C4 move together at rest: <strong data-corr>0</strong>
+          </p>
+        </div>
+        <div class="mi-controls">
+          <label>
+            <span>What lies between brain and electrode</span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0"
+              data-skull
+            />
+            <span class="ends"
+              ><span>nothing: on the brain</span><span>skull and scalp</span
+              ></span
+            >
+          </label>
+          <label>
+            <span>Eyes</span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0"
+              data-eyes
+            />
+            <span class="ends"><span>open</span><span>closed</span></span>
+          </label>
+          <label class="mx-check">
+            <input type="checkbox" data-lap />
+            <span
+              >Subtract from each electrode the mean of its four nearest
+              neighbours</span
+            >
+          </label>
+        </div>
+      </div>
+    </div>
+    <p class="mi-note" data-note aria-live="polite"></p>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<style>
+  .mx {
+    font-family: var(--sans);
+  }
+  .mx-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1.1rem;
+  }
+  .mx-try {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    margin-right: 0.25rem;
+  }
+  :global(.calib) .mx-steps button[aria-pressed="true"] {
+    background: var(--c-guess);
+    border-color: var(--c-guess);
+    color: var(--background);
+  }
+  .mx-body {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 52rem) {
+    .mx-body {
+      grid-template-columns: minmax(18rem, 24rem) 1fr;
+      align-items: start;
+    }
+  }
+  .mx-head {
+    display: grid;
+    justify-items: stretch;
+    text-align: center;
+    width: 100%;
+    max-width: 24rem;
+    margin-inline: auto;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .mx-canvas {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .mx-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mx-canvas svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  :global(.calib) .mx-canvas svg text {
+    font-size: 3.2px;
+    stroke-width: 0.8px;
+  }
+  .mx-source circle {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 0.35;
+    stroke-dasharray: 1 0.8;
+    opacity: 0.7;
+  }
+  .mx-source-quiet circle {
+    opacity: 0.3;
+  }
+  .mx-dot circle {
+    fill: var(--foreground);
+    opacity: 0.5;
+  }
+  .mx-dot-named circle {
+    opacity: 0.9;
+  }
+  :global(.calib) .mx-dot-named text {
+    fill: var(--foreground);
+    font-weight: 700;
+  }
+  .mx-legend {
+    margin: 0.4rem 0 0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted-foreground);
+  }
+  .mx-ring,
+  .mx-electrode {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.3rem;
+    border-radius: 50%;
+    vertical-align: -0.1rem;
+  }
+  .mx-ring {
+    border: 1px dashed var(--foreground);
+  }
+  .mx-electrode {
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--foreground);
+    opacity: 0.6;
+    vertical-align: 0.05rem;
+  }
+  .mx-task {
+    justify-content: center;
+  }
+  .mx-out {
+    display: grid;
+    gap: 1rem;
+  }
+  .mx-bars {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .mx-bars-title,
+  .mx-corr {
+    margin: 0;
+  }
+  .mx-corr strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+  }
+  .mx-bar {
+    display: grid;
+    grid-template-columns: 2rem 1fr 3.5rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .mx-bar-name {
+    font-weight: 700;
+  }
+  .c3-text {
+    color: var(--c-c3);
+  }
+  .c4-text {
+    color: var(--c-c4);
+  }
+  .mx-bar-track {
+    position: relative;
+    height: 0.8rem;
+    border-radius: 0.2rem;
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+  /* A bar from the middle: left for a drop, right for a rise; the middle is rest. */
+  .mx-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% + min(0%, var(--v, 0) * 0.5%));
+    width: calc(max(var(--v, 0), -1 * var(--v, 0)) * 0.5%);
+    border-radius: 0.2rem;
+    background: var(--bar, var(--foreground));
+    transition:
+      left 200ms ease,
+      width 200ms ease;
+  }
+  .mx-bar[data-bar="0"] {
+    --bar: var(--c-c3);
+  }
+  .mx-bar[data-bar="1"] {
+    --bar: var(--c-c4);
+  }
+  .mx-bar-mid {
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    background: var(--muted-foreground);
+  }
+  .mx-bar-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+  }
+  .mx-check {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .mx-check input {
+    margin-top: 0.2rem;
+    accent-color: var(--c-guess);
+  }
+</style>
+
+<script>
+  import { onPage, fillRange } from "../calibration/client";
+  import { channels } from "../calibration/data";
+  import { paint, headColours } from "../calibration/heads";
+  import {
+    change,
+    correlation,
+    gains,
+    amplitudes,
+    rhythms,
+    EYES,
+    type Knobs,
+    type Task,
+  } from "./mixer";
+
+  const C3 = channels.indexOf("C3");
+  const C4 = channels.indexOf("C4");
+
+  const STEPS: { knobs: Partial<Knobs>; note: (v: Read) => string }[] = [
+    {
+      knobs: { skull: 0, eyes: 0, laplacian: false, task: "right" },
+      note: v =>
+        `With electrodes on the brain itself, C3 sits right over the area for the right hand. Imagining that hand drops C3's power by <strong>${v.drop}</strong>, and C4 doesn't move (${v.c4}).`,
+    },
+    {
+      knobs: { skull: 1, eyes: 0, laplacian: false, task: "right" },
+      note: v =>
+        `Through skull and scalp, C3 also records its neighbours, and a share common to every electrode. The same imagined movement now drops C3's power by only <strong>${v.drop}</strong>, and the drop spreads to the electrodes around it. At rest, C3 and C4 now move together: ${v.r}.`,
+    },
+    {
+      knobs: { skull: 1, eyes: 1, laplacian: false, task: "right" },
+      note: v =>
+        `Closing the eyes strengthens a rhythm at the back of the head in the same band. It is broad enough to reach C3, which now drops by only <strong>${v.drop}</strong>, though the hand area did exactly what it did before.`,
+    },
+    {
+      knobs: { skull: 1, eyes: 1, laplacian: true, task: "right" },
+      note: v =>
+        `Subtracting the mean of each electrode's four nearest neighbours cancels most of what they share. C3's drop is back to <strong>${v.drop}</strong>, and C3 and C4 no longer move together: ${v.r}.`,
+    },
+  ];
+
+  type Read = { c3: string; c4: string; r: string; drop: string };
+  const fmt = (v: number) =>
+    `${v > 0.5 ? "+" : v < -0.5 ? "−" : ""}${Math.abs(Math.round(v))}%`;
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-mixer]");
+    if (!root) return;
+    const canvas = root.querySelector("canvas")!;
+    const skull = root.querySelector<HTMLInputElement>("[data-skull]")!;
+    const eyes = root.querySelector<HTMLInputElement>("[data-eyes]")!;
+    const lap = root.querySelector<HTMLInputElement>("[data-lap]")!;
+    const tasks = root.querySelectorAll<HTMLButtonElement>("[data-task]");
+    const steps = root.querySelectorAll<HTMLButtonElement>("[data-step]");
+    const bars = root.querySelectorAll<HTMLElement>("[data-bar]");
+    const corr = root.querySelector<HTMLElement>("[data-corr]")!;
+    const note = root.querySelector<HTMLElement>("[data-note]")!;
+    const traces = root.querySelectorAll<SVGPathElement>("[data-trace]");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let knobs: Knobs = { skull: 0, eyes: 0, laplacian: false, task: "right" };
+    let step: number | null = 0;
+    const eyesAmp = (k: Knobs) =>
+      EYES.open + k.eyes * (EYES.closed - EYES.open);
+    const model = (k: Knobs) => ({ ...k, eyes: eyesAmp(k) });
+
+    // The traces: live rhythms through the current gains, each scaled to its own size at rest.
+    const SF = 100;
+    const WINDOW = 2;
+    const buf = [new Float32Array(SF * WINDOW), new Float32Array(SF * WINDOW)];
+    let head = 0;
+    const src = rhythms();
+    let amp = amplitudes(model(knobs));
+    let G = gains(model(knobs));
+    let restScale = [1, 1];
+
+    const recompute = () => {
+      const m = model(knobs);
+      G = gains(m);
+      const rest = amplitudes({ ...m, task: "rest" });
+      restScale = [C3, C4].map(
+        c => Math.sqrt(G[c].reduce((t, g, s) => t + (g * rest[s]) ** 2, 0)) || 1
+      );
+    };
+
+    const render = () => {
+      const m = model(knobs);
+      const ch = change(m);
+      const r = correlation(m, C3, C4);
+      const read: Read = {
+        c3: fmt(ch[C3]),
+        c4: fmt(ch[C4]),
+        r: r.toFixed(2).replace("-", "−"),
+        drop: `${Math.abs(Math.round(ch[C3]))}%`,
+      };
+      [ch[C3], ch[C4]].forEach((v, i) => {
+        bars[i].style.setProperty(
+          "--v",
+          String(Math.max(-100, Math.min(100, v)))
+        );
+        bars[i].querySelector("[data-value]")!.textContent = fmt(v);
+      });
+      corr.textContent = read.r;
+      tasks.forEach(b =>
+        b.setAttribute("aria-pressed", String(b.dataset.task === knobs.task))
+      );
+      steps.forEach((b, i) =>
+        b.setAttribute("aria-pressed", String(i === step))
+      );
+      skull.value = String(knobs.skull);
+      eyes.value = String(knobs.eyes);
+      lap.checked = knobs.laplacian;
+      fillRange(skull);
+      fillRange(eyes);
+      note.innerHTML =
+        step !== null
+          ? STEPS[step].note(read)
+          : knobs.task === "rest"
+            ? `At rest nothing changes. Pick a hand to imagine.`
+            : `Imagining the ${knobs.task} hand changes C3's power by <strong>${read.c3}</strong> and C4's by <strong>${read.c4}</strong>.`;
+      // Paint the change in power over the head, in the colour the calibration post gave the imagined hand.
+      const colours = headColours(root);
+      const pattern =
+        knobs.task === "rest" ? ch.map(() => 0) : ch.map(v => (v / 100) * 0.47);
+      const swapped =
+        knobs.task === "left"
+          ? { ...colours, left: colours.right, right: colours.left }
+          : colours;
+      paint(canvas, 7, pattern, swapped);
+      recompute();
+    };
+
+    const set = (k: Partial<Knobs>, s: number | null) => {
+      knobs = { ...knobs, ...k };
+      step = s;
+      render();
+    };
+
+    steps.forEach((b, i) =>
+      b.addEventListener("click", () => set(STEPS[i].knobs, i))
+    );
+    tasks.forEach(b =>
+      b.addEventListener("click", () =>
+        set({ task: b.dataset.task as Task }, null)
+      )
+    );
+    skull.addEventListener("input", () =>
+      set({ skull: Number(skull.value) }, null)
+    );
+    eyes.addEventListener("input", () =>
+      set({ eyes: Number(eyes.value) }, null)
+    );
+    lap.addEventListener("change", () => set({ laplacian: lap.checked }, null));
+
+    let frame = 0;
+    let last = performance.now();
+    let carry = 0;
+    const loop = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      carry += dt * SF;
+      const target = amplitudes(model(knobs));
+      while (carry >= 1) {
+        carry -= 1;
+        // Amplitudes glide to their targets over a few hundred milliseconds, as a real rhythm does.
+        amp = amp.map((a, i) => a + (target[i] - a) * (1 / SF) * 4);
+        const s = src.map(r => r.step(1 / SF));
+        [C3, C4].forEach((c, k) => {
+          const v =
+            G[c].reduce((t, g, i) => t + g * amp[i] * s[i], 0) +
+            (Math.random() - 0.5) * 0.2;
+          buf[k][head] = v / restScale[k];
+        });
+        head = (head + 1) % buf[0].length;
+      }
+      traces.forEach((p, k) => {
+        const mid = k === 0 ? 52 : 156;
+        let d = "";
+        for (let i = 0; i < buf[k].length; i++) {
+          const v = buf[k][(head + i) % buf[k].length];
+          d += `${i ? "L" : "M"}${(40 + (i / (buf[k].length - 1)) * 515).toFixed(1)},${(mid - v * 26).toFixed(1)}`;
+        }
+        p.setAttribute("d", d);
+      });
+      frame = requestAnimationFrame(loop);
+    };
+
+    render();
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (e.isIntersecting && !reduce) {
+        last = performance.now();
+        frame = requestAnimationFrame(loop);
+      }
+    });
+    io.observe(root);
+    if (reduce) {
+      // Fill the traces once instead of animating them.
+      carry = buf[0].length;
+      last = performance.now();
+      loop(performance.now());
+      cancelAnimationFrame(frame);
+    }
+    const resize = new ResizeObserver(() => render());
+    resize.observe(canvas.parentElement!);
+    const theme = new MutationObserver(() => render());
+    theme.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => {
+      io.disconnect();
+      resize.disconnect();
+      theme.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  });
+</script>

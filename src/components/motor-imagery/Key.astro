@@ -1,0 +1,13 @@
+---
+import "../calibration/calibration.css";
+import "./mi.css";
+
+type Props = {
+  c: "c3" | "c4" | "contra" | "ipsi" | "a" | "b" | "c" | "textbook";
+};
+const { c } = Astro.props;
+---
+
+<span class="calib-key calib-scope" style={`--key: var(--c-${c})`}
+  ><slot /></span
+>

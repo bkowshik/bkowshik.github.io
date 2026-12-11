@@ -1,0 +1,215 @@
+---
+import Figure from "../calibration/Figure.astro";
+import "./mi.css";
+
+const N = 12;
+const W = 640;
+const RH = 22;
+const M = { top: 8, left: 12, right: 112 };
+const SUM_H = 120;
+const H = M.top + N * RH + 24 + SUM_H + 8;
+---
+
+<Figure id="in-step">
+  <slot name="headline" slot="headline" />
+  <div data-sync data-n={N}>
+    <div
+      class="mi-toggle"
+      role="group"
+      aria-label="What the hand area is doing"
+    >
+      <button type="button" data-preset="0" aria-pressed="true"
+        >Hand at rest</button
+      >
+      <button type="button" data-preset="0.6" aria-pressed="false"
+        >Imagine moving it</button
+      >
+    </div>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Twelve oscillating patches of cortex and their sum"
+    >
+      {
+        Array.from({ length: N }, (_, i) => (
+          <path
+            class="sync-row"
+            data-row={i}
+            transform={`translate(0 ${M.top + i * RH + RH / 2})`}
+          />
+        ))
+      }
+      <text x={W - M.right + 12} y={M.top + 14}>12 patches</text>
+      <text x={W - M.right + 12} y={M.top + 32}>of cortex,</text>
+      <text x={W - M.right + 12} y={M.top + 50}>each the</text>
+      <text x={W - M.right + 12} y={M.top + 68}>same size</text>
+      <line
+        class="zero"
+        x1={M.left}
+        x2={W - M.right}
+        y1={M.top + N * RH + 10}
+        y2={M.top + N * RH + 10}
+        opacity="0.2"></line>
+      <path
+        class="sync-sum"
+        data-sum
+        transform={`translate(0 ${M.top + N * RH + 24 + SUM_H / 2})`}></path>
+      <text
+        class="label-strong"
+        x={W - M.right + 12}
+        y={M.top + N * RH + 24 + SUM_H / 2 - 18}>What the</text
+      >
+      <text
+        class="label-strong"
+        x={W - M.right + 12}
+        y={M.top + N * RH + 24 + SUM_H / 2}>electrode sees</text
+      >
+      <text
+        class="label-strong"
+        x={W - M.right + 12}
+        y={M.top + N * RH + 24 + SUM_H / 2 + 22}
+        data-readout>100%</text
+      >
+    </svg>
+    <div class="mi-controls">
+      <label>
+        <span class="sr-only">How out of step the patches are</span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0"
+          data-spread
+          aria-label="How out of step the patches are"
+        />
+        <span class="ends"
+          ><span>all in step</span><span>out of step</span></span
+        >
+      </label>
+    </div>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<style>
+  .sync-row {
+    fill: none;
+    stroke: var(--muted-foreground);
+    stroke-width: 1.3;
+  }
+  .sync-sum {
+    fill: none;
+    stroke: var(--c-c3);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+</style>
+
+<script>
+  import { onPage, fillRange } from "../calibration/client";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-sync]");
+    if (!root) return;
+    const N = Number(root.dataset.n);
+    const rows = Array.from(
+      root.querySelectorAll<SVGPathElement>("[data-row]")
+    );
+    const sum = root.querySelector<SVGPathElement>("[data-sum]")!;
+    const readout = root.querySelector<SVGTextElement>("[data-readout]")!;
+    const slider = root.querySelector<HTMLInputElement>("[data-spread]")!;
+    const presets = root.querySelectorAll<HTMLButtonElement>("[data-preset]");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const W = 640,
+      LEFT = 12,
+      RIGHT = 112,
+      RH = 22,
+      SUM_H = 120;
+    const span = W - LEFT - RIGHT;
+    const POINTS = 160;
+    const CYCLES = 4; // cycles visible across the width
+    const rowAmp = RH * 0.36;
+    const sumAmp = (SUM_H / 2 - 4) / N;
+    // Each patch's place in the scatter: evenly spread, then shuffled so neighbours differ.
+    const offsets = Array.from(
+      { length: N },
+      (_, i) => (i / N) * 2 * Math.PI - Math.PI
+    );
+    for (let i = N - 1; i > 0; i--) {
+      const j = (i * 7 + 3) % (i + 1);
+      [offsets[i], offsets[j]] = [offsets[j], offsets[i]];
+    }
+    let spread = 0;
+    let frame = 0;
+
+    const draw = () => {
+      const totals = new Float64Array(POINTS);
+      rows.forEach((row, i) => {
+        let d = "";
+        for (let k = 0; k < POINTS; k++) {
+          const x = LEFT + (k / (POINTS - 1)) * span;
+          const v = Math.sin(
+            (k / (POINTS - 1)) * CYCLES * 2 * Math.PI + spread * offsets[i]
+          );
+          totals[k] += v;
+          d += `${k ? "L" : "M"}${x.toFixed(1)},${(-v * rowAmp).toFixed(1)}`;
+        }
+        row.setAttribute("d", d);
+      });
+      let d = "";
+      for (let k = 0; k < POINTS; k++) {
+        const x = LEFT + (k / (POINTS - 1)) * span;
+        d += `${k ? "L" : "M"}${x.toFixed(1)},${(-totals[k] * sumAmp).toFixed(1)}`;
+      }
+      sum.setAttribute("d", d);
+      // The sum's size relative to all in step, from the phases alone.
+      let re = 0,
+        im = 0;
+      offsets.forEach(o => {
+        re += Math.cos(spread * o);
+        im += Math.sin(spread * o);
+      });
+      readout.textContent = `${Math.round((Math.hypot(re, im) / N) * 100)}% as tall`;
+    };
+
+    const show = (v: number) => {
+      spread = v;
+      slider.value = String(v);
+      fillRange(slider);
+      draw();
+    };
+
+    // A preset moves the slider and the waves to it once, over half a second, and stops.
+    const moveTo = (to: number) => {
+      cancelAnimationFrame(frame);
+      const from = spread;
+      if (reduce || from === to) return show(to);
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 500);
+        const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        show(from + (to - from) * eased);
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+
+    slider.addEventListener("input", () => {
+      cancelAnimationFrame(frame);
+      presets.forEach(b => b.setAttribute("aria-pressed", "false"));
+      const v = Number(slider.value);
+      frame = requestAnimationFrame(() => show(v));
+    });
+    presets.forEach(b =>
+      b.addEventListener("click", () => {
+        presets.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+        moveTo(Number(b.dataset.preset));
+      })
+    );
+
+    draw();
+    return () => cancelAnimationFrame(frame);
+  });
+</script>

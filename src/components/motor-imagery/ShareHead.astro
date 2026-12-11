@@ -1,0 +1,136 @@
+---
+import Figure from "../calibration/Figure.astro";
+import { positions, channels } from "../calibration/data";
+import { HEAD } from "../calibration/heads";
+import { corrC3 } from "./data";
+import "./mi.css";
+
+const show = new Set(["C3", "C1", "Cz", "C2", "C4", "C6", "Fz", "Pz", "C5"]);
+const dots = positions.map(([x, y], i) => ({
+  x: (HEAD.cx + x * HEAD.r) * 100,
+  y: (HEAD.cy - y * HEAD.r) * 100,
+  name: channels[i],
+  r: corrC3[i],
+}));
+---
+
+<Figure id="share">
+  <slot name="headline" slot="headline" />
+  <div class="sh" data-share data-pattern={JSON.stringify(corrC3)}>
+    <div class="sh-head" aria-hidden="true">
+      <span>nose</span>
+      <div class="sh-canvas">
+        <canvas></canvas>
+        <svg viewBox="0 0 100 100">
+          {
+            dots.map(d => (
+              <g class:list={{ "sh-c3": d.name === "C3" }}>
+                <circle cx={d.x} cy={d.y} r={d.name === "C3" ? 1.4 : 0.8} />
+                {show.has(d.name) && (
+                  <>
+                    <text
+                      x={d.x}
+                      y={d.y - 2.2}
+                      text-anchor="middle"
+                      class="sh-name"
+                    >
+                      {d.name}
+                    </text>
+                    {d.name !== "C3" && (
+                      <text
+                        x={d.x}
+                        y={d.y + 4.6}
+                        text-anchor="middle"
+                        class="sh-r"
+                      >
+                        {d.r.toFixed(2).replace(/^0/, "")}
+                      </text>
+                    )}
+                  </>
+                )}
+              </g>
+            ))
+          }
+        </svg>
+      </div>
+    </div>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<style>
+  .sh-head {
+    display: grid;
+    justify-items: stretch;
+    text-align: center;
+    width: 100%;
+    max-width: 22rem;
+    margin-inline: auto;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    color: var(--muted-foreground);
+  }
+  .sh-canvas {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .sh-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sh-canvas svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .sh-canvas circle {
+    fill: var(--foreground);
+    opacity: 0.55;
+  }
+  .sh-c3 circle {
+    opacity: 1;
+  }
+  :global(.calib) .sh-canvas svg text {
+    font-size: 3.1px;
+    stroke-width: 0.8px;
+  }
+  :global(.calib) .sh-canvas .sh-name {
+    fill: var(--foreground);
+    font-weight: 700;
+  }
+  :global(.calib) .sh-canvas .sh-r {
+    fill: var(--foreground);
+  }
+</style>
+
+<script>
+  import { onPage } from "../calibration/client";
+  import { paint, headColours } from "../calibration/heads";
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>("[data-share]");
+    if (!root) return;
+    const canvas = root.querySelector("canvas")!;
+    const pattern: number[] = JSON.parse(root.dataset.pattern!).map(
+      (r: number) => (Math.max(0, r - 0.55) / 0.45) * 0.35
+    );
+    const draw = () => {
+      const c = headColours(root);
+      paint(canvas, 3, pattern, { ...c, left: c.right });
+    };
+    draw();
+    const resize = new ResizeObserver(draw);
+    resize.observe(canvas.parentElement!);
+    const theme = new MutationObserver(draw);
+    theme.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => {
+      resize.disconnect();
+      theme.disconnect();
+    };
+  });
+</script>

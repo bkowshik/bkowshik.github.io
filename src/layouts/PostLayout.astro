@@ -11,6 +11,7 @@ type Props = {
   pubDatetime?: Date;
   modDatetime?: Date | null;
   draft?: boolean;
+  tags?: string[];
 };
 
 const { site } = config;
@@ -23,6 +24,7 @@ const {
   pubDatetime,
   modDatetime,
   draft,
+  tags = [],
 } = Astro.props;
 
 const structuredData = {
@@ -32,6 +34,7 @@ const structuredData = {
   image: ogImage,
   ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
   ...(modDatetime && { dateModified: modDatetime.toISOString() }),
+  ...(tags.length > 0 && { keywords: tags.join(", ") }),
   author: [authorSchema],
 };
 ---
@@ -58,6 +61,8 @@ const structuredData = {
         />
       )
     }
+
+    {tags.map(tag => <meta property="article:tag" content={tag} />)}
 
     <script
       type="application/ld+json"

@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { slugifyStr } from "@/utils/slugify";
 import Datetime from "./Datetime.astro";
+import Tags from "./Tags.astro";
 
 type Props = {
   variant?: "h2" | "h3";
@@ -26,7 +27,10 @@ const { title, description, ...props } = data;
       {title}
     </Heading>
   </a>
-  <Datetime class="mt-1" {...props} />
+  <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+    <Datetime {...props} />
+    <Tags tags={data.tags} />
+  </div>
   <p class="text-ink-soft mt-2 font-serif text-[1.08rem] leading-relaxed">
     {description}
   </p>

@@ -1,0 +1,60 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  /** The post's tags, lowercase with dashes: "monkey-to-miracle". */
+  tags: string[];
+  /**
+   * The tags that have a page. A tag outside the list, such as one only a
+   * draft uses, is shown as plain text. Leave out to link every tag.
+   */
+  live?: string[];
+  size?: "sm" | "lg";
+  class?: string;
+};
+
+const { tags, live, size = "sm", class: className } = Astro.props;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const items = tags.map(tag => ({
+  tag,
+  href:
+    !live || live.includes(tag)
+      ? getRelativeLocaleUrl(locale, `tags/${tag}/`)
+      : undefined,
+}));
+---
+
+{
+  items.length > 0 && (
+    <div
+      class:list={[
+        "text-muted-foreground flex items-center gap-x-2 text-sm",
+        { "sm:text-base": size === "lg" },
+        className,
+      ]}
+    >
+      <span aria-hidden="true">&middot;</span>
+      <ul aria-label={t.nav.tags} class="flex flex-wrap gap-x-3 gap-y-1">
+        {items.map(({ tag, href }) => (
+          <li>
+            {href ? (
+              <a
+                {href}
+                class="decoration-foreground/30 hover:text-accent hover:decoration-accent underline decoration-1 underline-offset-4"
+              >
+                {tag}
+              </a>
+            ) : (
+              <span>{tag}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

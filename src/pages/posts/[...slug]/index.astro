@@ -4,8 +4,10 @@ import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
+import Tags from "@/components/Tags.astro";
 import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getUniqueTags } from "@/utils/getUniqueTags";
 import { slugifyStr } from "@/utils/slugify";
 import EditPost from "./_components/EditPost.astro";
 import ShareLinks from "./_components/ShareLinks.astro";
@@ -76,7 +78,13 @@ const {
   timezone,
   hideEditPost,
   draft,
+  tags,
 } = post.data;
+
+// The tags that have a page. A draft can carry one that no published post has yet.
+const liveTags = getUniqueTags(await getCollection("posts")).map(
+  ({ tag }) => tag
+);
 
 const { Content } = await render(post);
 
@@ -109,6 +117,7 @@ const ogImage = ogImageUrl
   pubDatetime={pubDatetime}
   modDatetime={modDatetime}
   draft={draft}
+  tags={tags}
 >
   <Header />
 
@@ -126,8 +135,9 @@ const ogImage = ogImageUrl
       {title}
     </h1>
 
-    <div class="mt-4 flex items-center gap-2">
+    <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
       <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
+      <Tags {tags} live={liveTags} size="lg" />
       <span
         aria-hidden="true"
         class:list={[

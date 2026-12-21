@@ -4,6 +4,7 @@ export default {
   nav: {
     home: "Home",
     posts: "Posts",
+    tags: "Tags",
     about: "About",
     search: "Search",
   },
@@ -37,6 +38,12 @@ export default {
     postsDesc:
       "Notes from the work: what I tried, what broke, and what it taught me.",
     postsEmpty: "Nothing here yet. The first post is on its way.",
+
+    tagsTitle: "Tags",
+    tagsDesc: "Posts grouped by what they are about.",
+    tagDesc: "Every post tagged {{tag}}, newest first.",
+    postCountOne: "{{count}} post",
+    postCountMany: "{{count}} posts",
 
     searchTitle: "Search",
     searchDesc: "Find a post by any word in it.",

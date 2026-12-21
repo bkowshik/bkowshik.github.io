@@ -1,0 +1,87 @@
+---
+import Figure from "@/components/calibration/Figure.astro";
+import "./monkey.css";
+import { days, scale } from "./data";
+
+const W = 640;
+const ROW = 36;
+const BAR = 18;
+const TIP = 4; // the rounded data-end; the baseline end stays square
+const M = { top: 12, right: 60, bottom: 12, left: 138 };
+const H = M.top + days.length * ROW + M.bottom;
+const x = scale(0, 0.5, M.left, W - M.right);
+
+const lower = (v: number) => `${Math.round(-v * 100)}% lower`;
+
+const rows = days.map((d, i) => {
+  const [during, after] = d.change.alpha;
+  const top = M.top + i * ROW + (ROW - BAR) / 2;
+  const end = x(-after);
+  const name = d.kind === "silent" ? "silent day" : "meditation day";
+  return {
+    ...d,
+    top,
+    end,
+    value: `${Math.round(-after * 100)}%`,
+    bar: `M${M.left},${top}H${end - TIP}Q${end},${top} ${end},${top + TIP}V${top + BAR - TIP}Q${end},${top + BAR} ${end - TIP},${top + BAR}H${M.left}Z`,
+    told: `${d.label} · ${name} · alpha ${lower(during)} during the sitting, ${lower(after)} in the rest after`,
+  };
+});
+---
+
+<Figure reveal id="alpha-fall">
+  <slot name="headline" slot="headline" />
+  <svg
+    class="mk-fall"
+    viewBox={`0 0 ${W} ${H}`}
+    role="group"
+    aria-label="How much lower alpha's power was in the eyes-closed rest after each sitting than in the rest before it, one bar per sitting."
+    data-fall
+  >
+    {
+      rows.map((r, i) => (
+        <g class="mk-fall-row" tabindex="0" role="img" aria-label={r.told} data-told={r.told}>
+          <rect x="0" y={M.top + i * ROW} width={W} height={ROW} fill="transparent" />
+          <text x={M.left - 12} y={r.top + BAR / 2} dy="0.32em" text-anchor="end" class={r.kind === "silent" ? "label-strong" : undefined}>
+            {r.kind === "silent" ? `${r.label} · silent` : r.label}
+          </text>
+          <path class={`mk-fall-bar mk-${r.kind} grow`} style={`--i: ${i}`} d={r.bar} />
+          <text x={r.end + 8} y={r.top + BAR / 2} dy="0.32em" class="label-strong">
+            {r.value}
+          </text>
+        </g>
+      ))
+    }
+    <line class="mk-fall-base" x1={M.left} x2={M.left} y1={M.top} y2={H - M.bottom} />
+  </svg>
+  <div class="mk-controls">
+    <span class="mk-readout" data-readout hidden>Tap or hover over a bar for that day's numbers.</span>
+  </div>
+  <slot name="caption" slot="caption" />
+</Figure>
+
+<script>
+  import { onPage } from "@/components/calibration/client";
+
+  onPage(() => {
+    const svg = document.querySelector<SVGSVGElement>("[data-fall]");
+    if (!svg) return;
+    const readout = svg.parentElement!.querySelector<HTMLElement>("[data-readout]")!;
+    const rows = svg.querySelectorAll<SVGGElement>(".mk-fall-row");
+    const idle = readout.textContent;
+    readout.hidden = false;
+
+    const show = (row: SVGGElement | null) => {
+      rows.forEach(r => r.classList.toggle("is-on", r === row));
+      svg.classList.toggle("has-focus", !!row);
+      readout.textContent = row ? row.dataset.told! : idle;
+    };
+
+    rows.forEach(row => {
+      row.addEventListener("pointerenter", () => show(row));
+      row.addEventListener("focus", () => show(row));
+      row.addEventListener("blur", () => show(null));
+    });
+    svg.addEventListener("pointerleave", () => show(null));
+  });
+</script>

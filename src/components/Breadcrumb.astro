@@ -13,7 +13,7 @@ const pathWithoutBase = stripBase(Astro.url.pathname).replace(/\/+$/, "");
 const currentUrlPath = stripLocale(pathWithoutBase, locale);
 
 // Get url array from path
-// eg: /posts/2 => ['posts', '2']
+// eg: /posts/2 => ['posts', '2'], /tags/eeg => ['tags', 'eeg']
 const breadcrumbList = currentUrlPath.split("/").slice(1).filter(Boolean);
 
 const decodeSegment = (value: string) => {
@@ -26,6 +26,7 @@ const decodeSegment = (value: string) => {
 
 const navLabels: Record<string, string> = {
   posts: t.nav.posts,
+  tags: t.nav.tags,
   about: t.nav.about,
   search: t.nav.search,
 };
@@ -37,6 +38,17 @@ if (breadcrumbList[0] === "posts") {
     0,
     2,
     `${t.nav.posts} (${t.pagination.page.toLowerCase()} ${breadcrumbList[1] || 1})`
+  );
+}
+
+// Home > Tags > [tag] > [page]: a page number past the first is folded into the tag.
+if (breadcrumbList[0] === "tags" && breadcrumbList[1]) {
+  const name = decodeSegment(breadcrumbList[1]);
+  const pageNo = Number(breadcrumbList[2]);
+  breadcrumbList.splice(
+    1,
+    2,
+    pageNo > 1 ? `${name} (${t.pagination.page.toLowerCase()} ${pageNo})` : name
   );
 }
 ---

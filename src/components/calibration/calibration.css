@@ -463,3 +463,21 @@
 .calib-cover-body p + p {
   margin-top: 0.8rem;
 }
+
+/* The cover sits outside the prose styles, so its links get the prose's quiet underline here. */
+.calib-cover-body a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in oklab, var(--foreground) 30%, transparent);
+  transition: text-decoration-color 150ms;
+}
+
+.calib-cover-body a:hover {
+  text-decoration-color: var(--foreground);
+}
+
+.calib-cover-body a:focus-visible {
+  text-decoration: none;
+}

@@ -1,4 +1,6 @@
-/** The post's numbers: a snapshot of monkey-to-miracle's _data/journey.json, written by its scripts/journey.py. */
+/** The posts' numbers: a snapshot of monkey-to-miracle's _data/journey.json, written by its scripts/journey.py.
+ *  Taken on 21 December 2026, seven sittings. The seven-sittings post quotes these numbers in its prose,
+ *  so a later post that needs more sittings takes its own snapshot. */
 
 import raw from "./journey.json";
 import spectra from "./spectra.json";
@@ -41,15 +43,21 @@ const fmtDay = (iso: string) =>
     month: "short",
   });
 
+/** A meditation day, or a silent day: the same sitting with the app muted and no practice. */
+export type Kind = "meditation" | "silent";
+
 export const days = raw.days.map((d, i) => ({
   key: `d${i + 1}` as "d1" | "d2",
   date: d.date,
   label: fmtDay(d.date),
+  kind: d.kind as Kind,
   /** Alpha share at the middle of each 15 s, in seconds of the timer, lined up on eyes closing. */
   alpha: d.alpha.share
     .map((v, j) => ({ t: j * STEP + STEP / 2 - d.offset_s, v }))
     .filter(p => p.t >= 0 && p.t <= X_MAX),
   state: d.state,
+  /** Each rhythm's own power against the eyes-closed rest before: [during the sitting, after it]. -0.35 is 35% lower. */
+  change: d.change,
   checks: d.checks,
 }));
 

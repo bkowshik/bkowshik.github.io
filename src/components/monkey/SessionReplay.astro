@@ -10,7 +10,9 @@ const x = scale(0, X_MAX, M.left, W - M.right);
 const y = scale(0, 0.7, H - M.bottom, M.top);
 const yTicks = [0, 0.2, 0.4, 0.6];
 const minutes = Array.from({ length: 14 }, (_, m) => m);
-const ends = days.map(d => d.alpha[d.alpha.length - 1]);
+// Silent days are drawn last, so they sit on top of the meditation days.
+const drawn = [...days].sort((a, b) => Number(a.kind === "silent") - Number(b.kind === "silent"));
+const count = (k: string) => days.filter(d => d.kind === k).length;
 ---
 
 <Figure wide reveal class="mk-replay" id="session">
@@ -19,7 +21,7 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
   <svg
     viewBox={`0 0 ${W} ${H}`}
     role="img"
-    aria-label="Alpha share through one 13 minute 46 second sitting, one line per day. It is under 10% with the eyes open, jumps to about 40 to 55% when the eyes close at one minute, dips when the eyes open briefly to start the meditation at three minutes, stays between about 25 and 60% through the meditation and the rest after it, and drops below 10% when the eyes open again."
+    aria-label={`Alpha share through one 13 minute 46 second sitting, one line per sitting: ${count("meditation")} meditation days and ${count("silent")} silent. On every line it is low with the eyes open, jumps to about 40 to 60% when the eyes close at one minute, dips when the eyes open briefly at three minutes, stays between about 20 and 65% until the eyes open again, and drops at that moment.`}
   >
     <defs>
       <pattern id="mk-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -85,32 +87,20 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
 
     <g clip-path="url(#mk-replay-clip)">
       {
-        days.map((d, i) => (
+        drawn.map((d, i) => (
           <path
-            class={`mk-day mk-${d.key} draw`}
+            class={`mk-day mk-${d.kind} draw`}
             style={`--i: ${i * 30}`}
             pathLength="1"
             d={line(d.alpha.map(p => [x(p.t), y(p.v)] as [number, number]))}
           />
         ))
       }
-      {
-        days.map((d, i) => (
-          <text
-            class={`mk-${d.key}`}
-            x={x(ends[i].t) + 8}
-            y={y(ends[i].v) + (i === 0 ? -10 : 10)}
-            dy="0.32em"
-          >
-            {d.label}
-          </text>
-        ))
-      }
     </g>
 
     <g data-head visibility="hidden">
       <line x1="0" x2="0" y1={M.top - 10} y2={H - M.bottom} stroke="var(--foreground)" stroke-width="1.5" />
-      {days.map(d => <circle class={`mk-${d.key}`} r="5" cx="0" cy="0" data-dot />)}
+      {days.map(d => <circle class={`mk-${d.kind}`} r="4" cx="0" cy="0" data-dot />)}
     </g>
     <rect
       data-hit
@@ -131,7 +121,7 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
 
 <script>
   import { onPage } from "@/components/calibration/client";
-  import { days, spoken, cues, blockAt, alphaAt, pct, mmss, END, X_MAX, scale } from "./data";
+  import { days, spoken, cues, blockAt, alphaAt, mmss, END, X_MAX, scale } from "./data";
 
   const W = 900;
   const H = 340;
@@ -139,6 +129,19 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
   const x = scale(0, X_MAX, M.left, W - M.right);
   const y = scale(0, 0.7, H - M.bottom, M.top);
   const SPEED = 30;
+  const KINDS = [
+    { kind: "meditation", one: "meditation day", many: "meditation days" },
+    { kind: "silent", one: "silent day", many: "silent days" },
+  ];
+
+  /** Alpha at one moment on every day of a kind: one number, or the lowest to the highest. */
+  const span = (kind: string, one: string, many: string, t: number) => {
+    const v = days.filter(d => d.kind === kind).map(d => Math.round(alphaAt(d, t) * 100));
+    if (!v.length) return "";
+    const lo = Math.min(...v);
+    const hi = Math.max(...v);
+    return ` · ${v.length === 1 ? one : many} <b>${lo === hi ? lo : `${lo}–${hi}`}%</b>`;
+  };
 
   onPage(() => {
     const fig = document.querySelector<HTMLElement>(".mk-replay");
@@ -163,8 +166,8 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
       head.setAttribute("transform", `translate(${x(t)},0)`);
       days.forEach((d, i) => dots[i].setAttribute("cy", String(y(alphaAt(d, t)))));
       readout.innerHTML =
-        `<b>${mmss(t)}</b> · ${blockAt(t)} · ` +
-        days.map(d => `${d.label} <b>${pct(alphaAt(d, t))}</b>`).join(" · ");
+        `<b>${mmss(t)}</b> · ${blockAt(t)}` +
+        KINDS.map(k => span(k.kind, k.one, k.many, t)).join("");
     };
 
     // Browsers speak only after the reader has touched the page; until then, say how to hear the cues.
@@ -194,7 +197,8 @@ const ends = days.map(d => d.alpha[d.alpha.length - 1]);
       const t0 = performance.now();
       let next = 0;
       const frame = (now: number) => {
-        const t = Math.min(END, ((now - t0) / 1000) * SPEED);
+        // The first frame's timestamp can be a hair before t0.
+        const t = Math.max(0, Math.min(END, ((now - t0) / 1000) * SPEED));
         clip.setAttribute("width", String(x(t) - M.left));
         show(t);
         while (next < cues.length && cues[next].t <= t) {

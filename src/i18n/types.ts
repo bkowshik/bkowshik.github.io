@@ -2,6 +2,7 @@ export interface UIStrings {
   nav: {
     home: string;
     posts: string;
+    tags: string;
     about: string;
     search: string;
   };
@@ -34,6 +35,12 @@ export interface UIStrings {
     postsTitle: string;
     postsDesc: string;
     postsEmpty: string;
+
+    tagsTitle: string;
+    tagsDesc: string;
+    tagDesc: string;
+    postCountOne: string;
+    postCountMany: string;
 
     searchTitle: string;
     searchDesc: string;

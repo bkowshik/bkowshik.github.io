@@ -36,6 +36,27 @@
 .calib text.mk-d1 { fill: var(--mk-d1); stroke: var(--background); stroke-width: 4px; font-weight: 700; }
 .calib text.mk-d2 { fill: var(--mk-d2); stroke: var(--background); stroke-width: 4px; font-weight: 700; }
 
+/* The two kinds of day. Both pairs pass the palette checks on the page's own surfaces. */
+:root,
+[data-theme="light"] {
+  --mk-meditation: #2f6fb0;
+  --mk-silent: #b8457a;
+}
+
+[data-theme="dark"] {
+  --mk-meditation: #5f9ae0;
+  --mk-silent: #e06a9c;
+}
+
+.calib path.mk-meditation { stroke: var(--mk-meditation); }
+.calib path.mk-silent { stroke: var(--mk-silent); }
+.calib circle.mk-meditation { fill: var(--mk-meditation); stroke: var(--background); stroke-width: 2; }
+.calib circle.mk-silent { fill: var(--mk-silent); stroke: var(--background); stroke-width: 2; }
+
+/* Seven sittings share the replay: thinner lines, and the meditation days step back where they overlap. */
+.calib.mk-replay path.mk-day { stroke-width: 2; }
+.calib.mk-replay path.mk-meditation { opacity: 0.6; }
+
 .calib .mk-closed { fill: var(--mk-closed); }
 .calib .mk-med { fill: var(--mk-med); }
 .calib .mk-instr { fill: url(#mk-hatch); }
@@ -415,4 +436,33 @@
   from {
     opacity: 0;
   }
+}
+
+/* ---------- Alpha's fall, one bar per sitting ---------- */
+
+.calib path.mk-fall-bar { stroke: none; }
+.calib path.mk-fall-bar.mk-meditation { fill: var(--mk-meditation); }
+.calib path.mk-fall-bar.mk-silent { fill: var(--mk-silent); }
+
+.mk-fall + .mk-controls .mk-readout {
+  margin-left: 0;
+}
+
+.calib .mk-fall-base {
+  stroke: var(--foreground);
+  stroke-width: 1;
+}
+
+.calib .mk-fall-row {
+  outline: none;
+  transition: opacity 200ms ease;
+}
+
+.calib .mk-fall.has-focus .mk-fall-row:not(.is-on) {
+  opacity: 0.4;
+}
+
+.calib .mk-fall-row:focus-visible .mk-fall-bar {
+  stroke: var(--foreground);
+  stroke-width: 2;
 }
